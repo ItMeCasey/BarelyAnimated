@@ -177,6 +177,132 @@ public final class MovementPoses {
         );
     }
 
+    /** Relaxed upright treading-water pose with gentle arm sculling when idle in water. */
+    public static Pose treadWater(float timeSeconds) {
+        float t = AnimMath.finite(timeSeconds);
+        float scull = AnimMath.sin(t * 2.4F);
+        float kick = AnimMath.sin(t * 3.1F);
+        return new Pose(
+                0.04F * scull, 0.0F,
+                0.05F + 0.03F * scull, 0.0F, 0.03F * scull,
+                -0.55F + 0.14F * scull, 0.0F, 0.58F + 0.16F * scull,
+                -0.55F - 0.14F * scull, 0.0F, -0.58F + 0.16F * scull,
+                0.18F + 0.22F * kick, 0.08F,
+                0.18F - 0.22F * kick, -0.08F,
+                -0.42F - 0.14F * Math.max(0.0F, scull),
+                -0.42F - 0.14F * Math.max(0.0F, -scull),
+                0.35F + 0.25F * Math.max(0.0F, kick),
+                0.35F + 0.25F * Math.max(0.0F, -kick)
+        );
+    }
+
+    /** Smooth knee/hip recovery bend when landing from a fall or jumping off a ledge. */
+    public static Pose landSquash(float intensity01) {
+        float w = AnimMath.smoothStep(AnimMath.clamp01(intensity01));
+        if (w <= 1.0e-4F) {
+            return Pose.ZERO;
+        }
+        return new Pose(
+                0.14F * w, 0.0F,
+                0.28F * w, 0.0F, 0.0F,
+                -0.25F * w, 0.0F, 0.22F * w,
+                -0.25F * w, 0.0F, -0.22F * w,
+                -0.45F * w, 0.06F * w,
+                -0.45F * w, -0.06F * w,
+                -0.52F * w, -0.52F * w,
+                0.88F * w, 0.88F * w
+        );
+    }
+
+    /** Subtle shoulder tilt and leg angle during strafing or backpedaling. */
+    public static Pose strafePolish(float forward, float strafe, float walkSpeed) {
+        float w = AnimMath.clamp01(walkSpeed);
+        if (w <= 1.0e-4F) {
+            return Pose.ZERO;
+        }
+        float s = AnimMath.clamp(strafe, -1.0F, 1.0F);
+        float f = AnimMath.clamp(forward, -1.0F, 1.0F);
+        float backLean = f < 0.0F ? -0.10F * (-f) * w : 0.0F;
+        return new Pose(
+                -backLean * 0.4F, 0.0F,
+                backLean, 0.14F * s * w, -0.08F * s * w,
+                0.0F, 0.0F, 0.05F * s * w,
+                0.0F, 0.0F, 0.05F * s * w,
+                0.0F, 0.08F * s * w,
+                0.0F, 0.08F * s * w,
+                0.0F, 0.0F, 0.0F, 0.0F
+        );
+    }
+
+    /** Extra torso twist and elbow snap during a melee swing. */
+    public static Pose swingFollowThrough(float swingProgress, boolean rightMain) {
+        float p = AnimMath.clamp01(swingProgress);
+        if (p <= 1.0e-4F || p >= 0.999F) {
+            return Pose.ZERO;
+        }
+        float snap = AnimMath.pulse(p, 0.0F, 1.0F);
+        Pose right = new Pose(
+                0.0F, -0.18F * snap,
+                0.10F * snap, -0.32F * snap, 0.06F * snap,
+                -0.38F * snap, -0.22F * snap, 0.12F * snap,
+                0.14F * snap, 0.0F, -0.18F * snap,
+                0.0F, 0.0F, 0.0F, 0.0F,
+                -0.65F * snap, -0.22F * snap, 0.0F, 0.0F
+        );
+        return rightMain ? right : right.mirror();
+    }
+
+    /** Smooth bow/crossbow draw shoulder twist and elbow pullback scaled by charge {@code [0, 1]}. */
+    public static Pose bowDraw(float charge01, boolean rightMain) {
+        float c = AnimMath.smoothStep(AnimMath.clamp01(charge01));
+        if (c <= 1.0e-4F) {
+            return Pose.ZERO;
+        }
+        Pose right = new Pose(
+                0.0F, 0.18F * c,
+                0.04F * c, 0.24F * c, 0.0F,
+                -1.52F * c, -0.12F * c, 0.06F * c,
+                -1.46F * c, 0.56F * c, -0.06F * c,
+                0.0F, 0.0F, 0.0F, 0.0F,
+                -0.08F * c, -1.18F * c, 0.0F, 0.0F
+        );
+        return rightMain ? right : right.mirror();
+    }
+
+    /** Low-HP injured hunch and uneven stride limp scaled by severity {@code [0, 1]}. */
+    public static Pose lowHpLimp(float walkPos, float walkSpeed, float severity01) {
+        float s = AnimMath.clamp01(severity01);
+        if (s <= 1.0e-4F) {
+            return Pose.ZERO;
+        }
+        float w = AnimMath.clamp01(walkSpeed);
+        float limp = Math.max(0.0F, AnimMath.sin(walkPos));
+        return new Pose(
+                0.16F * s, 0.0F,
+                0.22F * s, -0.08F * limp * w * s, 0.08F * (0.4F + limp * w) * s,
+                -0.32F * s, -0.18F * s, 0.10F * s,
+                0.08F * s, 0.0F, -0.12F * s,
+                0.0F, 0.0F, 0.0F, 0.0F,
+                -0.55F * s, -0.25F * s,
+                0.38F * limp * w * s, 0.10F * s
+        );
+    }
+
+    /** Relaxed seated riding posture for boats, minecarts, horses, and pigs. */
+    public static Pose ridingPose(float timeSeconds) {
+        float breath = AnimMath.sin(AnimMath.finite(timeSeconds) * 1.8F);
+        return new Pose(
+                0.04F * breath, 0.0F,
+                0.08F + 0.025F * breath, 0.0F, 0.0F,
+                -0.52F, -0.14F, 0.08F,
+                -0.52F, 0.14F, -0.08F,
+                -1.38F, 0.22F,
+                -1.38F, -0.22F,
+                -0.55F, -0.55F,
+                1.18F, 1.18F
+        );
+    }
+
     /** Subtle forward torso lean and shoulder counter-twist while walking/sprinting. */
     public static Pose stridePolish(float walkPos, float walkSpeed, boolean sprinting, boolean crouched) {
         float w = AnimMath.clamp01(walkSpeed);

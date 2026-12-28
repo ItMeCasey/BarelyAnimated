@@ -162,4 +162,18 @@ final class AnimationMathTest {
         assertTrue(Math.abs(lagLater) < Math.abs(lagStart), "body should catch up after stare");
         HeadFirstTurn.clear();
     }
+
+    @Test
+    void extendedMovementAndMobPosesAreFinite() {
+        assertTrue(MovementPoses.treadWater(1.2F).isFinite());
+        assertTrue(MovementPoses.landSquash(0.75F).isFinite());
+        assertTrue(MovementPoses.strafePolish(-0.5F, 0.8F, 0.9F).isFinite());
+        assertTrue(MovementPoses.swingFollowThrough(0.45F, true).isFinite());
+        assertTrue(MovementPoses.bowDraw(0.85F, true).isFinite());
+        assertTrue(MovementPoses.lowHpLimp(1.2F, 0.8F, 0.6F).isFinite());
+        assertTrue(MovementPoses.ridingPose(3.0F).isFinite());
+        assertTrue(MobAnimMath.sampleStandalone(40.0F, 1.0F, 0.5F, 2.0F, 11).isFinite());
+        assertTrue(Float.isFinite(MobAnimMath.sampleGrazingDip(200.0F, 0.0F, 5)));
+        assertTrue(Float.isFinite(MobAnimMath.sampleTailWag(40.0F, 0.5F, 9)));
+    }
 }

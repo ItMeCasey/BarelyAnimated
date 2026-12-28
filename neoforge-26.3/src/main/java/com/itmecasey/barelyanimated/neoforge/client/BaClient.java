@@ -71,10 +71,25 @@ public final class BaClient {
                 boolean sprinting = avatar.isSprinting();
                 boolean airborne = !avatar.onGround() && !avatar.isInWater() && !avatar.onClimbable() && !avatar.isPassenger();
                 boolean swimming = avatar.isSwimming() || avatar.isInWater();
+                boolean inWaterIdle = swimming && state.walkAnimationSpeed <= 0.06F;
                 boolean flying = avatar.isFallFlying() || (avatar instanceof net.minecraft.world.entity.player.Player p && p.getAbilities().flying && !avatar.onGround());
+                boolean riding = avatar.isPassenger();
                 boolean climbing = avatar.onClimbable() && !avatar.onGround();
                 float climbPhase = (float) (avatar.getY() * 4.5);
                 float climbSpeed = climbing ? Math.min(1.0F, (float) Math.abs(avatar.getDeltaMovement().y) * 8.0F) : 0.0F;
+                float landingSquash = landingSquashFor(avatar.getUUID(), avatar.onGround(), (float) avatar.getDeltaMovement().y);
+                float lowHpRatio = 0.0F;
+                if (avatar instanceof net.minecraft.world.entity.player.Player hp) {
+                    float frac = hp.getHealth() / Math.max(1.0F, hp.getMaxHealth());
+                    lowHpRatio = frac < 0.35F ? Math.max(0.0F, Math.min(1.0F, (0.35F - frac) / 0.35F)) : 0.0F;
+                }
+                float bowDraw = 0.0F;
+                if (avatar.isUsingItem() && avatar.getUseItem().getUseAnimation() == ItemUseAnimation.BOW) {
+                    bowDraw = Math.min(1.0F, (avatar.getTicksUsingItem() + partial) / 20.0F);
+                }
+                float attackSwing = state.attackTime;
+                float forwardInput = avatar.zza;
+                float strafeInput = avatar.xxa;
 
                 ItemStack main = avatar.getItemInHand(InteractionHand.MAIN_HAND);
                 ItemStack off = avatar.getItemInHand(InteractionHand.OFF_HAND);
@@ -113,14 +128,44 @@ public final class BaClient {
 
                 state.setRenderData(BaRenderData.PLAYER_STATE, new BaRenderData.PlayerAnimState(
                         seed, hurtTime, deathTime,
-                        sprinting, airborne, swimming, flying,
+                        sprinting, airborne, swimming, inWaterIdle, flying, riding,
                         climbing, climbPhase, climbSpeed,
+                        landingSquash, lowHpRatio, bowDraw, attackSwing, forwardInput, strafeInput,
                         lightRight, lightLeft,
                         consuming, consumeDrink, consumeRight, consumeTicks,
                         emote, customId, elapsed
                 ));
             }
         }));
+    }
+
+    private static final java.util.Map<java.util.UUID, Float> LAND_SQUASH = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<java.util.UUID, Boolean> WAS_AIRBORNE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<java.util.UUID, Float> MAX_FALL_VY = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static float landingSquashFor(java.util.UUID id, boolean onGround, float vy) {
+        boolean prevAir = WAS_AIRBORNE.getOrDefault(id, false);
+        float maxFall = MAX_FALL_VY.getOrDefault(id, 0.0F);
+        if (!onGround) {
+            WAS_AIRBORNE.put(id, true);
+            if (vy < maxFall) {
+                MAX_FALL_VY.put(id, vy);
+            }
+            return LAND_SQUASH.getOrDefault(id, 0.0F) * 0.85F;
+        }
+        WAS_AIRBORNE.put(id, false);
+        float squash = LAND_SQUASH.getOrDefault(id, 0.0F);
+        if (prevAir && maxFall < -0.25F) {
+            squash = Math.min(1.0F, (-maxFall - 0.20F) * 1.4F);
+            MAX_FALL_VY.put(id, 0.0F);
+        } else {
+            squash *= 0.86F;
+            if (squash < 0.02F) {
+                squash = 0.0F;
+            }
+        }
+        LAND_SQUASH.put(id, squash);
+        return squash;
     }
 
     private static boolean isLight(ItemStack stack) {

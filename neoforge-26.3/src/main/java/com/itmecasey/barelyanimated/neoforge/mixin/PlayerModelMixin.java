@@ -73,7 +73,62 @@ abstract class PlayerModelMixin {
             model.rightArm.zRot += stride.rightArmZ() * intensity;
             model.leftArm.zRot += stride.leftArmZ() * intensity;
 
-            if (ps.flying() && !ps.hasEmote()) {
+            MovementPoses.Pose strafe = MovementPoses.strafePolish(ps.forwardInput(), ps.strafeInput(), state.walkAnimationSpeed);
+            model.body.xRot += strafe.bodyX() * intensity;
+            model.body.yRot += strafe.bodyY() * intensity;
+            model.body.zRot += strafe.bodyZ() * intensity;
+            model.rightLeg.zRot += strafe.rightLegZ() * intensity;
+            model.leftLeg.zRot += strafe.leftLegZ() * intensity;
+
+            if (ps.landingSquash() > 0.01F && !ps.hasEmote()) {
+                MovementPoses.Pose ls = MovementPoses.landSquash(ps.landingSquash());
+                float w = intensity;
+                model.body.xRot += ls.bodyX() * w;
+                model.rightArm.xRot += ls.rightArmX() * w;
+                model.leftArm.xRot += ls.leftArmX() * w;
+                model.rightLeg.xRot += ls.rightLegX() * w;
+                model.leftLeg.xRot += ls.leftLegX() * w;
+                extraRElbow += ls.rightElbowX() * w;
+                extraLElbow += ls.leftElbowX() * w;
+                extraRKnee += ls.rightKneeX() * w;
+                extraLKnee += ls.leftKneeX() * w;
+            }
+
+            if (ps.lowHpRatio() > 0.05F && !ps.hasEmote() && !ps.swimming() && !ps.flying()) {
+                MovementPoses.Pose limp = MovementPoses.lowHpLimp(state.walkAnimationPos, state.walkAnimationSpeed, ps.lowHpRatio());
+                float w = intensity;
+                model.body.xRot += limp.bodyX() * w;
+                model.body.yRot += limp.bodyY() * w;
+                model.body.zRot += limp.bodyZ() * w;
+                model.head.xRot += limp.headX() * w;
+                extraRElbow += limp.rightElbowX() * w;
+                extraLElbow += limp.leftElbowX() * w;
+                extraRKnee += limp.rightKneeX() * w;
+                extraLKnee += limp.leftKneeX() * w;
+            }
+
+            if (ps.riding() && !ps.hasEmote()) {
+                MovementPoses.Pose r = MovementPoses.ridingPose(state.ageInTicks / 20.0F);
+                float w = intensity;
+                model.body.xRot += r.bodyX() * w;
+                model.rightLeg.xRot = Mth.lerp(w, model.rightLeg.xRot, r.rightLegX());
+                model.leftLeg.xRot = Mth.lerp(w, model.leftLeg.xRot, r.leftLegX());
+                extraRKnee += r.rightKneeX() * w;
+                extraLKnee += r.leftKneeX() * w;
+            } else if (ps.inWaterIdle() && !ps.hasEmote()) {
+                MovementPoses.Pose tw = MovementPoses.treadWater(state.ageInTicks / 20.0F);
+                float w = 0.85F * intensity;
+                model.rightArm.xRot = Mth.lerp(w, model.rightArm.xRot, tw.rightArmX());
+                model.rightArm.zRot = Mth.lerp(w, model.rightArm.zRot, tw.rightArmZ());
+                model.leftArm.xRot = Mth.lerp(w, model.leftArm.xRot, tw.leftArmX());
+                model.leftArm.zRot = Mth.lerp(w, model.leftArm.zRot, tw.leftArmZ());
+                model.rightLeg.xRot = Mth.lerp(w, model.rightLeg.xRot, tw.rightLegX());
+                model.leftLeg.xRot = Mth.lerp(w, model.leftLeg.xRot, tw.leftLegX());
+                extraRElbow += tw.rightElbowX() * w;
+                extraLElbow += tw.leftElbowX() * w;
+                extraRKnee += tw.rightKneeX() * w;
+                extraLKnee += tw.leftKneeX() * w;
+            } else if (ps.flying() && !ps.hasEmote()) {
                 MovementPoses.Pose f = MovementPoses.fly(state.ageInTicks / 20.0F, Math.max(0.4F, state.walkAnimationSpeed * 1.2F));
                 float w = 0.90F * intensity;
                 model.head.xRot += f.headX() * w;
@@ -103,7 +158,26 @@ abstract class PlayerModelMixin {
                 extraLElbow += sw.leftElbowX() * w;
                 extraRKnee += sw.rightKneeX() * w;
                 extraLKnee += sw.leftKneeX() * w;
-            } else if (ps.climbing() && !ps.consuming() && !ps.hasEmote()) {
+            }
+            if (!ps.hasEmote() && ps.bowDraw() > 0.01F) {
+                MovementPoses.Pose bd = MovementPoses.bowDraw(ps.bowDraw(), state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT);
+                float w = intensity;
+                model.body.yRot += bd.bodyY() * w;
+                model.head.yRot += bd.headY() * w;
+                extraRElbow += bd.rightElbowX() * w;
+                extraLElbow += bd.leftElbowX() * w;
+            }
+            if (!ps.hasEmote() && ps.attackSwing() > 0.01F) {
+                MovementPoses.Pose sw = MovementPoses.swingFollowThrough(ps.attackSwing(), state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT);
+                float w = intensity;
+                model.body.xRot += sw.bodyX() * w;
+                model.body.yRot += sw.bodyY() * w;
+                model.body.zRot += sw.bodyZ() * w;
+                extraRElbow += sw.rightElbowX() * w;
+                extraLElbow += sw.leftElbowX() * w;
+            }
+
+            if (ps.climbing() && !ps.consuming() && !ps.hasEmote()) {
                 MovementPoses.Pose c = MovementPoses.climb(ps.climbPhase(), ps.climbSpeed());
                 float w = Mth.clamp(ps.climbSpeed(), 0.0F, 1.0F) * intensity;
                 model.rightArm.xRot = Mth.lerp(w, model.rightArm.xRot, c.rightArmX());

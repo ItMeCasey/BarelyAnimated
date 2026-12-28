@@ -6,11 +6,16 @@
   "mixins": [],
   "client": [
     "AvatarRendererMixin",
+    "CreeperModelMixin",
     "HumanoidModelMixin",
+    "IllagerModelMixin",
+    "IronGolemModelMixin",
     "LivingEntityRendererMixin",
     "ModelPartAccessor",
     "PlayerModelMixin",
-    "QuadrupedModelMixin"
+    "QuadrupedModelMixin",
+    "SpiderModelMixin",
+    "VillagerModelMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

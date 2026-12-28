@@ -68,7 +68,7 @@ abstract class QuadrupedModelMixin {
                     BaConfig.flinchAndDeath.get() ? ms.hurtTime() : 0.0F,
                     ms.seed()
             );
-            head.xRot += off.headPitch() * intensity;
+            head.xRot += (off.headPitch() + MobAnimMath.sampleGrazingDip(state.ageInTicks, state.walkAnimationSpeed, ms.seed())) * intensity;
             head.yRot += ms.bodyLagDeg() * ((float) Math.PI / 180.0F);
             head.zRot += off.headRoll() * intensity;
             body.xRot += off.bodyPitch() * intensity;
