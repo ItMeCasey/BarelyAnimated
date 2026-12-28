@@ -87,7 +87,7 @@ public final class BaClient {
                 if (avatar.isUsingItem() && avatar.getUseItem().getUseAnimation() == ItemUseAnimation.BOW) {
                     bowDraw = Math.min(1.0F, (avatar.getTicksUsingItem() + partial) / 20.0F);
                 }
-                float attackSwing = avatar.getAttackAnim(partial);
+                float attackSwing = avatar.getSwingAnimation(partial);
                 float forwardInput = avatar.zza;
                 float strafeInput = avatar.xxa;
 
