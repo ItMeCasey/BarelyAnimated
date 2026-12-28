@@ -68,42 +68,42 @@ public final class JointSolver {
         float speed = AnimMath.clamp(walkSpeed, 0.0F, 1.5F);
         float walkWeight = Math.min(1.0F, speed);
 
-        // Relaxed natural resting elbow curve
-        float rElbowX = -0.16F;
-        float lElbowX = -0.16F;
+        // Clear, natural resting elbow bend (clearly articulated even when standing)
+        float rElbowX = -0.28F;
+        float lElbowX = -0.28F;
 
-        // Dynamic swing elbow bend matching arm stride
+        // Athletic forearm swing bend matching arm stride
         float rArmSwing = Math.max(0.0F, AnimMath.sin(pos));
         float lArmSwing = Math.max(0.0F, -AnimMath.sin(pos));
-        float sprintBoost = sprinting ? 0.32F : 0.0F;
-        rElbowX -= (0.24F * rArmSwing + sprintBoost) * walkWeight;
-        lElbowX -= (0.24F * lArmSwing + sprintBoost) * walkWeight;
+        float sprintBoost = sprinting ? 0.52F : 0.0F;
+        rElbowX -= (0.48F * rArmSwing + sprintBoost) * walkWeight;
+        lElbowX -= (0.48F * lArmSwing + sprintBoost) * walkWeight;
 
-        // Contralateral stride knee flexion: calf bends backward during swing/recovery
+        // Contralateral stride knee flexion: calf bends backward crisply during swing/recovery
         float rStride = Math.max(0.0F, AnimMath.sin(pos));
         float lStride = Math.max(0.0F, -AnimMath.sin(pos));
-        float kneeAmp = sprinting ? 0.78F : 0.54F;
-        float rKneeX = 0.06F + rStride * kneeAmp * walkWeight;
-        float lKneeX = 0.06F + lStride * kneeAmp * walkWeight;
+        float kneeAmp = sprinting ? 1.05F : 0.85F;
+        float rKneeX = 0.12F + rStride * kneeAmp * walkWeight;
+        float lKneeX = 0.12F + lStride * kneeAmp * walkWeight;
 
         if (crouched) {
-            rKneeX += 0.58F;
-            lKneeX += 0.58F;
-            rElbowX -= 0.14F;
-            lElbowX -= 0.14F;
+            rKneeX += 0.82F;
+            lKneeX += 0.82F;
+            rElbowX -= 0.24F;
+            lElbowX -= 0.24F;
         }
 
         if (swimming) {
-            rElbowX = -0.35F - 0.30F * Math.max(0.0F, AnimMath.cos(pos * 0.85F));
-            lElbowX = -0.35F - 0.30F * Math.max(0.0F, -AnimMath.cos(pos * 0.85F));
-            rKneeX = 0.18F + 0.36F * Math.max(0.0F, AnimMath.sin(pos * 1.15F));
-            lKneeX = 0.18F + 0.36F * Math.max(0.0F, -AnimMath.sin(pos * 1.15F));
+            rElbowX = -0.58F - 0.36F * Math.max(0.0F, AnimMath.cos(pos * 0.85F));
+            lElbowX = -0.58F - 0.36F * Math.max(0.0F, -AnimMath.cos(pos * 0.85F));
+            rKneeX = 0.32F + 0.48F * Math.max(0.0F, AnimMath.sin(pos * 1.15F));
+            lKneeX = 0.32F + 0.48F * Math.max(0.0F, -AnimMath.sin(pos * 1.15F));
         } else if (airborne) {
-            // Natural tucked knees and slightly braced elbows while jumping/falling
-            rElbowX = -0.34F;
-            lElbowX = -0.34F;
-            rKneeX = 0.38F;
-            lKneeX = 0.24F;
+            // Clear tucked knees and braced elbows while jumping/falling
+            rElbowX = -0.62F;
+            lElbowX = -0.62F;
+            rKneeX = 0.72F;
+            lKneeX = 0.46F;
         }
 
         return new Angles(

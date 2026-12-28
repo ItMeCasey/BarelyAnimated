@@ -1,5 +1,6 @@
 package com.itmecasey.barelyanimated.neoforge.client;
 
+import com.itmecasey.barelyanimated.Emote;
 import com.itmecasey.barelyanimated.IdleAnim;
 import com.itmecasey.barelyanimated.ModInfo;
 import com.itmecasey.barelyanimated.neoforge.BaConfig;
@@ -12,9 +13,20 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.ClientAvatarEntity;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Avatar;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.Items;
+import net.neoforged.bus.api.IEventBus; // core-bypass: RegisterRenderStateModifiersEvent lives on the mod event bus
+import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent; // core-bypass: Core has no render state modifier hook
 import net.neoforged.neoforge.client.event.RenderHandEvent; // core-bypass: Core has no first-person hand render hook
+import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier; // core-bypass: Core has no render state modifier hook
 import net.neoforged.neoforge.common.NeoForge; // core-bypass: Core has no first-person hand render hook
 
 /** Client entry point: keybind, config screen, emote auto-cancel, and first-person breathing polish. */
@@ -33,7 +45,7 @@ public final class BaClient {
     private BaClient() {
     }
 
-    public static void install() {
+    public static void install(IEventBus modBus) {
         BarelyCoreClient.configScreen(ModInfo.ID);
         BarelyCoreClient.clientLeave(EmoteState::clearAllClient);
         BarelyCoreClient.keyMapping(EMOTE_WHEEL, mc -> {
@@ -45,6 +57,68 @@ public final class BaClient {
         BarelyCoreClient.tick(BaClient::onClientTick);
         // core-bypass: Core has no first-person hand render hook
         NeoForge.EVENT_BUS.addListener(BaClient::onRenderHand);
+        // core-bypass: Core has no avatar render state modifier hook
+        modBus.addListener(RegisterRenderStateModifiersEvent.class, event -> event.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
+            @Override
+            public <T extends Avatar & ClientAvatarEntity> void accept(T avatar, AvatarRenderState state) {
+                float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+                int seed = avatar.getUUID().hashCode();
+                float hurtTime = Math.max(0.0F, avatar.hurtTime - partial);
+                float deathTime = avatar.deathTime > 0 ? avatar.deathTime + partial : 0.0F;
+                boolean sprinting = avatar.isSprinting();
+                boolean airborne = !avatar.onGround() && !avatar.isInWater() && !avatar.onClimbable() && !avatar.isPassenger();
+                boolean swimming = avatar.isSwimming() || avatar.isInWater();
+                boolean flying = avatar.isFallFlying() || (avatar instanceof net.minecraft.world.entity.player.Player p && p.getAbilities().flying && !avatar.onGround());
+                boolean climbing = avatar.onClimbable() && !avatar.onGround();
+                float climbPhase = (float) (avatar.getY() * 4.5);
+                float climbSpeed = climbing ? Math.min(1.0F, (float) Math.abs(avatar.getDeltaMovement().y) * 8.0F) : 0.0F;
+
+                ItemStack main = avatar.getItemInHand(InteractionHand.MAIN_HAND);
+                ItemStack off = avatar.getItemInHand(InteractionHand.OFF_HAND);
+                boolean lightRight = isLight(main);
+                boolean lightLeft = isLight(off);
+
+                boolean consuming = false;
+                boolean consumeDrink = false;
+                boolean consumeRight = true;
+                float consumeTicks = 0.0F;
+                if (avatar.isUsingItem()) {
+                    ItemStack used = avatar.getUseItem();
+                    ItemUseAnimation anim = used.getUseAnimation();
+                    if (anim == ItemUseAnimation.EAT || anim == ItemUseAnimation.DRINK) {
+                        consuming = true;
+                        consumeDrink = anim == ItemUseAnimation.DRINK;
+                        consumeRight = avatar.getUsedItemHand() == InteractionHand.MAIN_HAND;
+                        consumeTicks = avatar.getTicksUsingItem() + partial;
+                    }
+                }
+
+                EmoteState.Active active = BaConfig.emotes.get() ? EmoteState.clientEmote(avatar.getUUID()) : null;
+                Emote emote = active != null ? active.builtin() : null;
+                String customId = (active != null && active.custom() != null) ? active.id() : "";
+                float elapsed = active != null ? active.elapsedSeconds() : 0.0F;
+
+                state.setRenderData(BaRenderData.PLAYER_STATE, new BaRenderData.PlayerAnimState(
+                        seed, hurtTime, deathTime,
+                        sprinting, airborne, swimming, flying,
+                        climbing, climbPhase, climbSpeed,
+                        lightRight, lightLeft,
+                        consuming, consumeDrink, consumeRight, consumeTicks,
+                        emote, customId, elapsed
+                ));
+            }
+        }));
+    }
+
+    private static boolean isLight(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        if (stack.is(Items.TORCH) || stack.is(Items.SOUL_TORCH) || stack.is(Items.REDSTONE_TORCH)
+                || stack.is(Items.LANTERN) || stack.is(Items.SOUL_LANTERN)) {
+            return true;
+        }
+        return stack.has(DataComponents.BLOCK_STATE) && stack.getHoverName().getString().toLowerCase().contains("lantern");
     }
 
     private static void onClientTick(Minecraft mc) {
@@ -55,9 +129,14 @@ public final class BaClient {
         if (active == null) {
             return;
         }
-        if (active.emote().cancelOnMove()) {
-            double hSpeed = Math.hypot(mc.player.getDeltaMovement().x, mc.player.getDeltaMovement().z);
-            if (hSpeed > 0.08 || !mc.player.onGround() || mc.player.isShiftKeyDown()) {
+        if (active.cancelOnMove()) {
+            boolean moving = mc.options.keyUp.isDown()
+                    || mc.options.keyDown.isDown()
+                    || mc.options.keyLeft.isDown()
+                    || mc.options.keyRight.isDown()
+                    || mc.options.keyJump.isDown()
+                    || mc.player.isShiftKeyDown();
+            if (moving && active.elapsedSeconds() > 0.35F) {
                 EmoteState.setClientEmote(mc.player.getUUID(), null);
                 BarelyCorePayloads.sendToServer(new EmotePayloads.RequestEmote(""));
             }

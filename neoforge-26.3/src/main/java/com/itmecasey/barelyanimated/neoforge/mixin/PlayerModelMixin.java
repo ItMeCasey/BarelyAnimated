@@ -1,10 +1,12 @@
 package com.itmecasey.barelyanimated.neoforge.mixin;
 
+import com.itmecasey.barelyanimated.CustomEmoteRegistry;
 import com.itmecasey.barelyanimated.DeathAnim;
 import com.itmecasey.barelyanimated.EmotePoses;
 import com.itmecasey.barelyanimated.IdleAnim;
 import com.itmecasey.barelyanimated.ImpactAnim;
 import com.itmecasey.barelyanimated.JointSolver;
+import com.itmecasey.barelyanimated.KeyframeClip;
 import com.itmecasey.barelyanimated.MovementPoses;
 import com.itmecasey.barelyanimated.neoforge.BaConfig;
 import com.itmecasey.barelyanimated.neoforge.client.BaRenderData;
@@ -71,7 +73,37 @@ abstract class PlayerModelMixin {
             model.rightArm.zRot += stride.rightArmZ() * intensity;
             model.leftArm.zRot += stride.leftArmZ() * intensity;
 
-            if (ps.climbing() && !ps.consuming() && ps.emote() == null) {
+            if (ps.flying() && ps.emote() == null) {
+                MovementPoses.Pose f = MovementPoses.fly(state.ageInTicks / 20.0F, Math.max(0.4F, state.walkAnimationSpeed * 1.2F));
+                float w = 0.90F * intensity;
+                model.head.xRot += f.headX() * w;
+                model.body.zRot += f.bodyZ() * w;
+                model.rightArm.xRot = Mth.lerp(w, model.rightArm.xRot, f.rightArmX());
+                model.rightArm.zRot = Mth.lerp(w, model.rightArm.zRot, f.rightArmZ());
+                model.leftArm.xRot = Mth.lerp(w, model.leftArm.xRot, f.leftArmX());
+                model.leftArm.zRot = Mth.lerp(w, model.leftArm.zRot, f.leftArmZ());
+                model.rightLeg.xRot = Mth.lerp(w, model.rightLeg.xRot, f.rightLegX());
+                model.leftLeg.xRot = Mth.lerp(w, model.leftLeg.xRot, f.leftLegX());
+                extraRElbow += f.rightElbowX() * w;
+                extraLElbow += f.leftElbowX() * w;
+                extraRKnee += f.rightKneeX() * w;
+                extraLKnee += f.leftKneeX() * w;
+            } else if (ps.swimming() && ps.emote() == null && state.walkAnimationSpeed > 0.05F) {
+                MovementPoses.Pose sw = MovementPoses.swim(state.ageInTicks * 0.28F, Math.min(1.0F, state.walkAnimationSpeed * 1.8F));
+                float w = 0.90F * intensity;
+                model.body.yRot += sw.bodyY() * w;
+                model.body.zRot += sw.bodyZ() * w;
+                model.rightArm.xRot = Mth.lerp(w, model.rightArm.xRot, sw.rightArmX());
+                model.rightArm.zRot = Mth.lerp(w, model.rightArm.zRot, sw.rightArmZ());
+                model.leftArm.xRot = Mth.lerp(w, model.leftArm.xRot, sw.leftArmX());
+                model.leftArm.zRot = Mth.lerp(w, model.leftArm.zRot, sw.leftArmZ());
+                model.rightLeg.xRot = Mth.lerp(w, model.rightLeg.xRot, sw.rightLegX());
+                model.leftLeg.xRot = Mth.lerp(w, model.leftLeg.xRot, sw.leftLegX());
+                extraRElbow += sw.rightElbowX() * w;
+                extraLElbow += sw.leftElbowX() * w;
+                extraRKnee += sw.rightKneeX() * w;
+                extraLKnee += sw.leftKneeX() * w;
+            } else if (ps.climbing() && !ps.consuming() && ps.emote() == null) {
                 MovementPoses.Pose c = MovementPoses.climb(ps.climbPhase(), ps.climbSpeed());
                 float w = Mth.clamp(ps.climbSpeed(), 0.0F, 1.0F) * intensity;
                 model.rightArm.xRot = Mth.lerp(w, model.rightArm.xRot, c.rightArmX());
@@ -121,9 +153,15 @@ abstract class PlayerModelMixin {
             }
         }
 
-        // Emotes apply cleanly on top of movement
-        if (BaConfig.emotes.get() && ps.emote() != null && ps.deathTime() <= 0.0F) {
-            EmotePoses.Pose ep = EmotePoses.sample(ps.emote(), ps.emoteElapsed());
+        // Emotes apply cleanly on top of movement (built-in or custom JSON / Mixamo clip)
+        if (BaConfig.emotes.get() && ps.hasEmote() && ps.deathTime() <= 0.0F) {
+            EmotePoses.Pose ep;
+            if (ps.emote() != null) {
+                ep = EmotePoses.sample(ps.emote(), ps.emoteElapsed());
+            } else {
+                KeyframeClip clip = CustomEmoteRegistry.get(ps.customEmoteId()).orElse(null);
+                ep = clip != null ? clip.sample(ps.emoteElapsed()) : EmotePoses.Pose.ZERO;
+            }
             float dy = ep.bodyYOffset();
             model.head.y += dy;
             model.body.y += dy;
@@ -233,7 +271,7 @@ abstract class PlayerModelMixin {
         ba$rightPantsLower.visible = state.showRightPants;
         ba$leftPantsLower.visible = state.showLeftPants;
 
-        JointSolver.Angles a = (ps.emote() != null ? JointSolver.Angles.ZERO : JointSolver.sampleLocomotion(
+        JointSolver.Angles a = (ps.hasEmote() ? JointSolver.Angles.ZERO : JointSolver.sampleLocomotion(
                 state.walkAnimationPos,
                 state.walkAnimationSpeed,
                 state.isCrouching,

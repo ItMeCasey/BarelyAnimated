@@ -14,6 +14,7 @@ public final class BaRenderData {
             boolean sprinting,
             boolean airborne,
             boolean swimming,
+            boolean flying,
             boolean climbing,
             float climbPhase,
             float climbSpeed,
@@ -24,16 +25,21 @@ public final class BaRenderData {
             boolean consumeRightHand,
             float consumeTicks,
             Emote emote,
+            String customEmoteId,
             float emoteElapsed
     ) {
         public static final PlayerAnimState EMPTY = new PlayerAnimState(
                 0, 0.0F, 0.0F,
-                false, false, false,
+                false, false, false, false,
                 false, 0.0F, 0.0F,
                 false, false,
                 false, false, true, 0.0F,
-                null, 0.0F
+                null, "", 0.0F
         );
+
+        public boolean hasEmote() {
+            return emote != null || (customEmoteId != null && !customEmoteId.isEmpty());
+        }
     }
 
     public record MobAnimState(int seed, float hurtTime, float deathTime) {

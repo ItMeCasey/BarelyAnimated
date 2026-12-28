@@ -63,20 +63,21 @@ public final class EmotePayloads {
         }
         String raw = payload.emoteId() == null ? "" : payload.emoteId();
         if (raw.isBlank()) {
-            EmoteState.setServerEmote(sender, null);
+            EmoteState.setServerEmoteById(sender, null);
             broadcast(sender, "");
             return;
         }
-        Emote.byId(raw).ifPresent(emote -> {
-            EmoteState.setServerEmote(sender, emote);
-            broadcast(sender, emote.id());
-        });
+        if (EmoteState.setServerEmoteById(sender, raw)) {
+            EmoteState.Active active = EmoteState.serverEmote(sender.getUUID());
+            if (active != null) {
+                broadcast(sender, active.id());
+            }
+        }
     }
 
     private static void handleSync(SyncEmote payload, net.minecraft.world.entity.player.Player ignored) {
         String raw = payload.emoteId() == null ? "" : payload.emoteId();
-        Emote emote = raw.isBlank() ? null : Emote.byId(raw).orElse(null);
-        EmoteState.setClientEmote(payload.playerId(), emote);
+        EmoteState.setClientEmoteById(payload.playerId(), raw.isBlank() ? null : raw);
     }
 
     public static void broadcast(ServerPlayer source, String emoteId) {

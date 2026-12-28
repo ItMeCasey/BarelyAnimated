@@ -133,6 +133,50 @@ public final class MovementPoses {
         );
     }
 
+    /** Real freestyle swimming stroke: alternating arm catch/pull, torso roll, and fluttering knee kicks. */
+    public static Pose swim(float phase, float speed) {
+        float w = AnimMath.smoothStep(AnimMath.clamp01(speed));
+        float p = AnimMath.finite(phase);
+        float rCycle = AnimMath.sin(p);
+        float lCycle = -rCycle;
+        float rPull = Math.max(0.0F, AnimMath.cos(p));
+        float lPull = Math.max(0.0F, -AnimMath.cos(p));
+        float kick = AnimMath.sin(p * 2.4F);
+
+        return new Pose(
+                -0.18F * w, 0.10F * rCycle * w,
+                0.08F * w, 0.22F * rCycle * w, 0.14F * rCycle * w,
+                (-2.15F - 0.95F * rCycle) * w, 0.0F, (-0.36F - 0.24F * rPull) * w,
+                (-2.15F - 0.95F * lCycle) * w, 0.0F, (0.36F + 0.24F * lPull) * w,
+                (0.28F * kick) * w, 0.08F * w,
+                (-0.28F * kick) * w, -0.08F * w,
+                (-0.25F - 0.72F * rPull) * w,
+                (-0.25F - 0.72F * lPull) * w,
+                (0.28F + 0.36F * Math.max(0.0F, kick)) * w,
+                (0.28F + 0.36F * Math.max(0.0F, -kick)) * w
+        );
+    }
+
+    /** Sleek gliding/flying pose: arms swept smoothly back & slightly out, trailing knees fluttering gently. */
+    public static Pose fly(float timeSeconds, float speed) {
+        float w = AnimMath.smoothStep(AnimMath.clamp01(speed));
+        float t = AnimMath.finite(timeSeconds);
+        float sway = AnimMath.sin(t * 2.6F);
+        float kick = AnimMath.sin(t * 4.2F);
+
+        return new Pose(
+                -0.35F * w, 0.0F,
+                0.06F * w, 0.0F, 0.05F * sway * w,
+                (0.22F + 0.08F * sway) * w, 0.0F, (0.32F + 0.06F * sway) * w,
+                (0.22F - 0.08F * sway) * w, 0.0F, (-0.32F - 0.06F * sway) * w,
+                (0.18F + 0.14F * kick) * w, 0.06F * w,
+                (0.18F - 0.14F * kick) * w, -0.06F * w,
+                -0.34F * w, -0.34F * w,
+                (0.28F + 0.16F * Math.max(0.0F, kick)) * w,
+                (0.28F + 0.16F * Math.max(0.0F, -kick)) * w
+        );
+    }
+
     /** Subtle forward torso lean and shoulder counter-twist while walking/sprinting. */
     public static Pose stridePolish(float walkPos, float walkSpeed, boolean sprinting, boolean crouched) {
         float w = AnimMath.clamp01(walkSpeed);

@@ -108,4 +108,43 @@ final class AnimationMathTest {
         assertTrue(MobAnimMath.sampleBiped(Float.NaN, Float.NaN, Float.NaN, Float.NaN, 0).isFinite());
         assertTrue(MobAnimMath.sampleQuadruped(Float.NaN, Float.NaN, Float.NaN, Float.NaN, 0).isFinite());
     }
+
+    @Test
+    void swimmingAndFlyingPosesAreFinite() {
+        assertTrue(MovementPoses.swim(1.2F, 0.9F).isFinite());
+        assertTrue(MovementPoses.fly(2.5F, 0.8F).isFinite());
+        assertTrue(MovementPoses.swim(Float.NaN, Float.NaN).isFinite());
+        assertTrue(MovementPoses.fly(Float.NaN, Float.NaN).isFinite());
+    }
+
+    @Test
+    void keyframeJsonAndRegistryWorkCleanly() {
+        String sample = """
+                {
+                  "id": "test_wave",
+                  "displayName": "Test Wave",
+                  "looping": false,
+                  "cancelOnMove": false,
+                  "units": "degrees",
+                  "duration": 1.0,
+                  "keyframes": [
+                    { "t": 0.0, "rightArm": [0, 0, 0] },
+                    { "t": 0.5, "rightArm": [-150, 0, -25], "rightElbow": -20, "rightKnee": 10 },
+                    { "t": 1.0, "rightArm": [0, 0, 0] }
+                  ]
+                }
+                """;
+        KeyframeClip clip = KeyframeJson.parse(sample);
+        assertEquals("test_wave", clip.id());
+        assertEquals(3, clip.keyframes().size());
+        EmotePoses.Pose mid = clip.sample(0.5F);
+        assertTrue(mid.isFinite());
+        assertTrue(mid.rightArmX() < -1.0F);
+        assertEquals(EmotePoses.Pose.ZERO, clip.sample(1.5F));
+
+        CustomEmoteRegistry.clear();
+        CustomEmoteRegistry.register(clip);
+        assertTrue(CustomEmoteRegistry.get("test_wave").isPresent());
+        CustomEmoteRegistry.clear();
+    }
 }

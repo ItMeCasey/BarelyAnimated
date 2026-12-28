@@ -1,5 +1,6 @@
 package com.itmecasey.barelyanimated.neoforge;
 
+import com.itmecasey.barelyanimated.CustomEmoteRegistry;
 import com.itmecasey.barelyanimated.Emote;
 import com.itmecasey.barelycore.api.event.BarelyCoreEvents;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -10,12 +11,16 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Registers {@code /emote <name>} and {@code /emote stop} with tab-completion. */
+/** Registers {@code /emote <name>}, {@code /emote stop}, and {@code /emote reload} with tab-completion. */
 public final class EmoteCommand {
     private static final SuggestionProvider<CommandSourceStack> SUGGESTIONS = (ctx, builder) -> {
         builder.suggest("stop");
+        builder.suggest("reload");
         for (Emote e : Emote.values()) {
             builder.suggest(e.id());
+        }
+        for (String id : CustomEmoteRegistry.ids()) {
+            builder.suggest(id);
         }
         return builder.buildFuture();
     };
@@ -28,8 +33,13 @@ public final class EmoteCommand {
             LiteralArgumentBuilder<CommandSourceStack> cmd = Commands.literal("emote")
                     .then(Commands.literal("stop").executes(ctx -> {
                         ServerPlayer player = ctx.getSource().getPlayerOrException();
-                        EmoteState.setServerEmote(player, null);
+                        EmoteState.setServerEmoteById(player, null);
                         EmotePayloads.broadcast(player, "");
+                        return 1;
+                    }))
+                    .then(Commands.literal("reload").executes(ctx -> {
+                        int count = CustomEmoteLoader.reload();
+                        ctx.getSource().sendSuccess(() -> Component.literal("Reloaded " + count + " custom emote(s)."), false);
                         return 1;
                     }))
                     .then(Commands.argument("name", StringArgumentType.word())
@@ -38,17 +48,18 @@ public final class EmoteCommand {
                                 ServerPlayer player = ctx.getSource().getPlayerOrException();
                                 String raw = StringArgumentType.getString(ctx, "name");
                                 if ("stop".equalsIgnoreCase(raw)) {
-                                    EmoteState.setServerEmote(player, null);
+                                    EmoteState.setServerEmoteById(player, null);
                                     EmotePayloads.broadcast(player, "");
                                     return 1;
                                 }
-                                Emote emote = Emote.byId(raw).orElse(null);
-                                if (emote == null) {
+                                if (!EmoteState.setServerEmoteById(player, raw)) {
                                     ctx.getSource().sendFailure(Component.literal("Unknown emote: " + raw));
                                     return 0;
                                 }
-                                EmoteState.setServerEmote(player, emote);
-                                EmotePayloads.broadcast(player, emote.id());
+                                EmoteState.Active active = EmoteState.serverEmote(player.getUUID());
+                                if (active != null) {
+                                    EmotePayloads.broadcast(player, active.id());
+                                }
                                 return 1;
                             }));
             dispatcher.register(cmd);

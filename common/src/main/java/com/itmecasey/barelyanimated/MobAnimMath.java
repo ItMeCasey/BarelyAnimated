@@ -55,16 +55,17 @@ public final class MobAnimMath {
         float idleW = AnimMath.smoothStep(1.0F - walkW);
         float phaseOffset = (Math.floorMod(seed, 89) / 89.0F) * AnimMath.TWO_PI;
 
-        float breath = AnimMath.sin(t * 1.85F + phaseOffset);
+        float breath = AnimMath.sin(t * 2.1F + phaseOffset);
+        float sway = AnimMath.sin(t * 0.95F + phaseOffset);
         float bounce = Math.abs(AnimMath.sin(walkPos));
         float flinch = hurtTime > 0.0F ? (float) Math.pow(AnimMath.clamp01(hurtTime / 10.0F), 1.4) : 0.0F;
 
-        float headPitch = breath * 0.030F * idleW - 0.18F * flinch;
-        float headRoll = AnimMath.sin(t * 0.72F + phaseOffset) * 0.045F * idleW;
-        float bodyPitch = breath * 0.018F * idleW + AnimMath.cos(walkPos) * 0.022F * walkW - 0.10F * flinch;
-        float bodyYaw = AnimMath.sin(walkPos * 0.5F) * 0.030F * walkW;
-        float bodyRoll = AnimMath.sin(walkPos) * 0.028F * walkW;
-        float bodyBobY = (-0.28F * bounce * walkW) + (breath * 0.06F * idleW);
+        float headPitch = (breath * 0.10F * idleW) + (AnimMath.cos(walkPos) * 0.08F * walkW) - 0.32F * flinch;
+        float headRoll = (sway * 0.14F * idleW) + (AnimMath.sin(walkPos) * 0.06F * walkW);
+        float bodyPitch = (breath * 0.055F * idleW) + (AnimMath.cos(walkPos) * 0.06F * walkW) - 0.18F * flinch;
+        float bodyYaw = AnimMath.sin(walkPos * 0.5F) * 0.065F * walkW;
+        float bodyRoll = (AnimMath.sin(walkPos) * 0.09F * walkW) + (sway * 0.035F * idleW);
+        float bodyBobY = (-0.85F * bounce * walkW) + (breath * 0.32F * idleW);
 
         return new Offsets(headPitch, headRoll, bodyPitch, bodyYaw, bodyRoll, bodyBobY, 0.0F);
     }
