@@ -1,10 +1,12 @@
 package com.itmecasey.barelyanimated.neoforge.dev;
 
+import com.itmecasey.barelyanimated.Emote;
 import com.itmecasey.barelyanimated.ModInfo;
+import com.itmecasey.barelycore.api.config.BarelyCoreConfigs;
 import com.itmecasey.barelycore.api.event.BarelyCoreEvents;
 import net.minecraft.server.MinecraftServer;
 
-/** Headless self test: runs on a real server at startup, prints SELFTEST lines and stops the server. Add a check per feature. */
+/** Headless self test: runs on a real server at startup, prints SELFTEST lines and stops the server. */
 public final class SelfTest {
     private static int failures;
 
@@ -26,6 +28,9 @@ public final class SelfTest {
         failures = 0;
         try {
             check("server started with " + ModInfo.ID + " loaded", server.overworld() != null);
+            check("12 emotes registered", Emote.values().length == 12);
+            check("barelycore config entries registered", !BarelyCoreConfigs.entries(ModInfo.ID).isEmpty());
+            check("/emote command registered", server.getCommands().getDispatcher().getRoot().getChild("emote") != null);
         } catch (Throwable t) {
             t.printStackTrace();
             check("self test threw " + t, false);

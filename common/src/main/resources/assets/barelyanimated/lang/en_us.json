@@ -1,0 +1,11 @@
+{
+  "key.barelyanimated.emote_wheel": "Open Emote Wheel",
+  "key.category.barelyanimated.main": "Barely Animated",
+  "config.barelyanimated.playerJoints": "Player Elbows & Knees",
+  "config.barelyanimated.playerMovement": "Player Movement Polish",
+  "config.barelyanimated.firstPersonPolish": "First-Person Breathing & Sway",
+  "config.barelyanimated.mobAnimations": "Mob Procedural Animations",
+  "config.barelyanimated.flinchAndDeath": "Hit Flinch & Death Falls",
+  "config.barelyanimated.emotes": "Player Emotes",
+  "config.barelyanimated.intensity": "Animation Intensity"
+}

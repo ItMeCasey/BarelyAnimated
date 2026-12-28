@@ -10,6 +10,9 @@ authors="${mod_authors}"
 displayURL="https://itmecasey.com/wiki/barelyanimated/"
 description='''${mod_description}'''
 
+[[mixins]]
+config="barelyanimated.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"

@@ -1,0 +1,111 @@
+package com.itmecasey.barelyanimated;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+final class AnimationMathTest {
+    @Test
+    void animMathHandlesNonFiniteInputs() {
+        assertEquals(0.0F, AnimMath.finite(Float.NaN));
+        assertEquals(0.0F, AnimMath.finite(Float.POSITIVE_INFINITY));
+        assertEquals(0.0F, AnimMath.clamp01(Float.NaN));
+        assertEquals(1.0F, AnimMath.clamp01(5.0F));
+        assertEquals(0.0F, AnimMath.smoothStep(-1.0F));
+        assertEquals(1.0F, AnimMath.smoothStep(2.0F));
+        assertTrue(AnimMath.wrapPhase(-123.45, 0.295) >= 0.0);
+        assertTrue(AnimMath.wrapPhase(-123.45, 0.295) < 1.0);
+    }
+
+    @Test
+    void idleAnimFadesOutWhenMovingAndStaysFinite() {
+        IdleAnim.Offsets moving = IdleAnim.sample(5.0, 1.0F, false, false);
+        assertEquals(IdleAnim.Offsets.ZERO, moving);
+
+        IdleAnim.Offsets still = IdleAnim.sample(0.85, 0.0F, false, false);
+        assertTrue(still.isFinite());
+        assertTrue(Math.abs(still.chestPitch()) > 0.0F || Math.abs(still.headYaw()) > 0.0F);
+
+        IdleAnim.Offsets crouch = IdleAnim.sample(0.85, 0.0F, true, true);
+        assertTrue(crouch.isFinite());
+        assertTrue(Math.abs(crouch.fpBobY()) <= Math.abs(still.fpBobY()) + 1.0e-6F);
+    }
+
+    @Test
+    void jointSolverStaysWithinAnatomicalBounds() {
+        JointSolver.Angles walk = JointSolver.sampleLocomotion(1.2F, 0.9F, false, false, false, false);
+        assertTrue(walk.isFinite());
+        assertTrue(walk.rightElbowX() <= 0.2F && walk.rightElbowX() >= -1.8F);
+        assertTrue(walk.rightKneeX() >= 0.0F && walk.rightKneeX() <= 1.9F);
+
+        JointSolver.Angles crouch = JointSolver.sampleLocomotion(0.0F, 0.0F, true, false, false, false);
+        JointSolver.Angles stand = JointSolver.sampleLocomotion(0.0F, 0.0F, false, false, false, false);
+        assertTrue(crouch.rightKneeX() > stand.rightKneeX());
+
+        JointSolver.Angles nan = JointSolver.sampleLocomotion(Float.NaN, Float.NaN, false, true, false, true);
+        assertTrue(nan.isFinite());
+    }
+
+    @Test
+    void movementPosesMirrorAndHandleZeroSpeed() {
+        assertEquals(MovementPoses.Pose.ZERO, MovementPoses.climb(1.0F, 0.0F));
+        assertTrue(MovementPoses.climb(1.2F, 0.8F).isFinite());
+        assertTrue(MovementPoses.consume(5.0F, false).isFinite());
+        assertTrue(MovementPoses.consume(5.0F, true).isFinite());
+        MovementPoses.Pose right = MovementPoses.holdLight(true);
+        MovementPoses.Pose left = right.mirror();
+        assertEquals(right.rightArmX(), left.leftArmX());
+        assertEquals(right.rightElbowX(), left.leftElbowX());
+        assertTrue(MovementPoses.stridePolish(0.7F, 1.0F, true, false).bodyX() > 0.0F);
+    }
+
+    @Test
+    void impactAndDeathAnimsProduceAllVariantsSafely() {
+        assertEquals(ImpactAnim.NEUTRAL, ImpactAnim.sample(1, 0, 0.0F));
+        ImpactAnim.Pose hit = ImpactAnim.sample(42, 1, 8.0F);
+        assertTrue(hit.isFinite());
+        assertTrue(Math.abs(hit.torsoX()) > 0.0F);
+
+        for (int v = 0; v < DeathAnim.VARIANT_COUNT; v++) {
+            assertEquals(v, DeathAnim.variant(v));
+            DeathAnim.Pose start = DeathAnim.sample(v, 0.0F);
+            DeathAnim.Pose mid = DeathAnim.sample(v, 0.5F);
+            DeathAnim.Pose end = DeathAnim.sample(v, 1.0F);
+            assertEquals(DeathAnim.NEUTRAL, start);
+            assertTrue(mid.isFinite());
+            assertTrue(end.isFinite());
+            assertTrue(end.bodyDrop() < 0.0F);
+        }
+    }
+
+    @Test
+    void allTwelveEmotesLookupAndSampleCleanly() {
+        assertEquals(12, Emote.values().length);
+        for (Emote e : Emote.values()) {
+            assertTrue(Emote.byId(e.id()).isPresent());
+            assertEquals(e, Emote.byId(e.id()).get());
+            EmotePoses.Pose p0 = EmotePoses.sample(e, 0.0F);
+            EmotePoses.Pose p1 = EmotePoses.sample(e, 0.6F);
+            EmotePoses.Pose p2 = EmotePoses.sample(e, 1.2F);
+            assertTrue(p0.isFinite());
+            assertTrue(p1.isFinite());
+            assertTrue(p2.isFinite());
+            if (!e.looping()) {
+                assertEquals(EmotePoses.Pose.ZERO, EmotePoses.sample(e, e.durationSeconds() + 0.5F));
+            }
+        }
+        assertFalse(Emote.byId("nonexistent_emote").isPresent());
+    }
+
+    @Test
+    void mobAnimMathIsFiniteForBipedAndQuadruped() {
+        MobAnimMath.Offsets biped = MobAnimMath.sampleBiped(40.0F, 1.5F, 0.7F, 4.0F, 7);
+        MobAnimMath.Offsets quad = MobAnimMath.sampleQuadruped(40.0F, 1.5F, 0.7F, 4.0F, 13);
+        assertTrue(biped.isFinite());
+        assertTrue(quad.isFinite());
+        assertTrue(MobAnimMath.sampleBiped(Float.NaN, Float.NaN, Float.NaN, Float.NaN, 0).isFinite());
+        assertTrue(MobAnimMath.sampleQuadruped(Float.NaN, Float.NaN, Float.NaN, Float.NaN, 0).isFinite());
+    }
+}

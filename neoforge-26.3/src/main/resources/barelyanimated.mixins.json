@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.itmecasey.barelyanimated.neoforge.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [],
+  "client": [
+    "AvatarRendererMixin",
+    "HumanoidModelMixin",
+    "LivingEntityRendererMixin",
+    "ModelPartAccessor",
+    "PlayerModelMixin",
+    "QuadrupedModelMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}
