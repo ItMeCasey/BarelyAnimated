@@ -50,6 +50,7 @@ public final class BaClient {
         BarelyCoreClient.clientLeave(() -> {
             EmoteState.clearAllClient();
             com.itmecasey.barelyanimated.HeadFirstTurn.clear();
+            LAND_SQUASH_STATE.clear();
         });
         BarelyCoreClient.keyMapping(EMOTE_WHEEL, mc -> {
             if (!BaConfig.emotes.get() || mc.player == null || mc.gui.screen() != null) {
@@ -71,7 +72,7 @@ public final class BaClient {
                 boolean sprinting = avatar.isSprinting();
                 boolean airborne = !avatar.onGround() && !avatar.isInWater() && !avatar.onClimbable() && !avatar.isPassenger();
                 boolean swimming = avatar.isSwimming() || avatar.isInWater();
-                boolean inWaterIdle = swimming && state.walkAnimationSpeed <= 0.06F;
+                boolean inWaterIdle = swimming && !avatar.onGround() && state.walkAnimationSpeed <= 0.06F;
                 boolean flying = avatar.isFallFlying() || (avatar instanceof net.minecraft.world.entity.player.Player p && p.getAbilities().flying && !avatar.onGround());
                 boolean riding = avatar.isPassenger();
                 boolean climbing = avatar.onClimbable() && !avatar.onGround();
@@ -139,33 +140,42 @@ public final class BaClient {
         }));
     }
 
-    private static final java.util.Map<java.util.UUID, Float> LAND_SQUASH = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final java.util.Map<java.util.UUID, Boolean> WAS_AIRBORNE = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final java.util.Map<java.util.UUID, Float> MAX_FALL_VY = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final class LandState {
+        boolean wasAirborne;
+        float maxFallVy;
+        float squash;
+        long lastNanos;
+    }
+
+    private static final java.util.Map<java.util.UUID, LandState> LAND_SQUASH_STATE = new java.util.concurrent.ConcurrentHashMap<>();
 
     private static float landingSquashFor(java.util.UUID id, boolean onGround, float vy) {
-        boolean prevAir = WAS_AIRBORNE.getOrDefault(id, false);
-        float maxFall = MAX_FALL_VY.getOrDefault(id, 0.0F);
+        long now = System.nanoTime();
+        LandState s = LAND_SQUASH_STATE.computeIfAbsent(id, ignored -> new LandState());
+        float dt = s.lastNanos == 0L ? 0.0F : Math.min(0.25F, Math.max(0.0F, (now - s.lastNanos) / 1.0e9F));
+        s.lastNanos = now;
+        float decay = (float) Math.exp(-6.5 * dt);
         if (!onGround) {
-            WAS_AIRBORNE.put(id, true);
-            if (vy < maxFall) {
-                MAX_FALL_VY.put(id, vy);
+            s.wasAirborne = true;
+            if (vy < s.maxFallVy) {
+                s.maxFallVy = vy;
             }
-            return LAND_SQUASH.getOrDefault(id, 0.0F) * 0.85F;
+            s.squash *= decay;
+            return s.squash;
         }
-        WAS_AIRBORNE.put(id, false);
-        float squash = LAND_SQUASH.getOrDefault(id, 0.0F);
-        if (prevAir && maxFall < -0.25F) {
-            squash = Math.min(1.0F, (-maxFall - 0.20F) * 1.4F);
-            MAX_FALL_VY.put(id, 0.0F);
+        if (s.wasAirborne) {
+            if (s.maxFallVy < -0.25F) {
+                s.squash = Math.min(1.0F, (-s.maxFallVy - 0.20F) * 1.4F);
+            }
+            s.wasAirborne = false;
+            s.maxFallVy = 0.0F;
         } else {
-            squash *= 0.86F;
-            if (squash < 0.02F) {
-                squash = 0.0F;
+            s.squash *= decay;
+            if (s.squash < 0.02F) {
+                s.squash = 0.0F;
             }
         }
-        LAND_SQUASH.put(id, squash);
-        return squash;
+        return s.squash;
     }
 
     private static boolean isLight(ItemStack stack) {

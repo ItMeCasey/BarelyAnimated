@@ -160,7 +160,9 @@ abstract class PlayerModelMixin {
                 extraLKnee += sw.leftKneeX() * w;
             }
             if (!ps.hasEmote() && ps.bowDraw() > 0.01F) {
-                MovementPoses.Pose bd = MovementPoses.bowDraw(ps.bowDraw(), state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT);
+                boolean rightBow = (state.useItemHand == net.minecraft.world.InteractionHand.MAIN_HAND)
+                        == (state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT);
+                MovementPoses.Pose bd = MovementPoses.bowDraw(ps.bowDraw(), rightBow);
                 float w = intensity;
                 model.body.yRot += bd.bodyY() * w;
                 model.head.yRot += bd.headY() * w;
@@ -168,7 +170,7 @@ abstract class PlayerModelMixin {
                 extraLElbow += bd.leftElbowX() * w;
             }
             if (!ps.hasEmote() && ps.attackSwing() > 0.01F) {
-                MovementPoses.Pose sw = MovementPoses.swingFollowThrough(ps.attackSwing(), state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT);
+                MovementPoses.Pose sw = MovementPoses.swingFollowThrough(ps.attackSwing(), state.attackArm == net.minecraft.world.entity.HumanoidArm.RIGHT);
                 float w = intensity;
                 model.body.xRot += sw.bodyX() * w;
                 model.body.yRot += sw.bodyY() * w;

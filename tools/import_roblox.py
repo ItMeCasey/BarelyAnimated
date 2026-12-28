@@ -63,7 +63,8 @@ def convert_roblox(raw: dict, emote_id: str, display_name: str, looping: bool, c
             if not mapped:
                 continue
             if mapped == "bodyYOffset":
-                kf[mapped] = round(float(val) * 16.0, 2)
+                # Roblox +Y is up; Minecraft ModelPart +bodyYOffset moves down
+                kf[mapped] = round(-float(val) * 16.0, 2)
             elif mapped in ("rightElbow", "leftElbow"):
                 v = val[0] if isinstance(val, list) else float(val)
                 kf[mapped] = round(-abs(float(v)), 2)
