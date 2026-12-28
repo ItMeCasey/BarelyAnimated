@@ -133,7 +133,8 @@ def convert_bvh(path: pathlib.Path, emote_id: str, display_name: str, looping: b
         t = round(fi * frame_time, 3)
         kf = {"t": t}
         for j in joints:
-            mapped = BONE_MAP.get(j["name"].lower())
+            raw_name = j["name"].split(":")[-1].split("_")[-1].lower()
+            mapped = BONE_MAP.get(j["name"].lower()) or BONE_MAP.get(j["name"].split(":")[-1].lower()) or BONE_MAP.get(raw_name)
             if not mapped:
                 continue
             if mapped == "hips":
@@ -163,6 +164,19 @@ def convert_bvh(path: pathlib.Path, emote_id: str, display_name: str, looping: b
     }
 
 
+def find_blender():
+    import shutil
+    found = shutil.which("blender")
+    if found:
+        return found
+    for base in (pathlib.Path(r"C:\Program Files\Blender Foundation"),):
+        if base.is_dir():
+            exes = sorted(base.rglob("blender.exe"), reverse=True)
+            if exes:
+                return str(exes[0])
+    return "blender"
+
+
 def main():
     ap = argparse.ArgumentParser(description="Convert Mixamo BVH/FBX to Barely Animated JSON.")
     ap.add_argument("input", type=pathlib.Path, help="Input .bvh (or .fbx if Blender is installed)")
@@ -183,7 +197,7 @@ def main():
                 f"bpy.ops.import_scene.fbx(filepath=r'{src}'); "
                 f"bpy.ops.export_anim.bvh(filepath=r'{bvh_path}')"
             )
-            res = subprocess.run(["blender", "--background", "--python-expr", py_cmd], capture_output=True, text=True)
+            res = subprocess.run([find_blender(), "--background", "--python-expr", py_cmd], capture_output=True, text=True)
             if res.returncode != 0 or not bvh_path.exists():
                 raise SystemExit(f"Blender FBX->BVH failed (export as .bvh from Mixamo/Blender instead):\n{res.stderr}")
             data = convert_bvh(bvh_path, args.id, args.name, args.loop, args.cancel_on_move, args.fps)

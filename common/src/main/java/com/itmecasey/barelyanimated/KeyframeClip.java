@@ -73,6 +73,9 @@ public final class KeyframeClip {
         if (keyframes.isEmpty() || !Float.isFinite(elapsedSeconds) || elapsedSeconds < 0.0F) {
             return EmotePoses.Pose.ZERO;
         }
+        if (!looping && durationSeconds > 1.0e-4F && elapsedSeconds >= durationSeconds) {
+            return EmotePoses.Pose.ZERO;
+        }
         if (keyframes.size() == 1) {
             float env = envelope(elapsedSeconds);
             return scale(keyframes.get(0).pose(), env);

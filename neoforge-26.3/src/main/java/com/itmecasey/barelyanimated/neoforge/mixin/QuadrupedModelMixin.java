@@ -57,35 +57,32 @@ abstract class QuadrupedModelMixin {
             at = @At("TAIL")
     )
     private void ba$animateQuadruped(LivingEntityRenderState state, CallbackInfo info) {
-        if (!BaConfig.mobAnimations.get()) {
-            return;
-        }
         float intensity = BaConfig.intensityFactor();
-        if (intensity <= 0.001F) {
-            return;
+        boolean animOn = BaConfig.mobAnimations.get() && intensity > 0.001F;
+        if (animOn) {
+            BaRenderData.MobAnimState ms = state.getRenderDataOrDefault(BaRenderData.MOB_STATE, BaRenderData.MobAnimState.EMPTY);
+            MobAnimMath.Offsets off = MobAnimMath.sampleQuadruped(
+                    state.ageInTicks,
+                    state.walkAnimationPos,
+                    state.walkAnimationSpeed,
+                    BaConfig.flinchAndDeath.get() ? ms.hurtTime() : 0.0F,
+                    ms.seed()
+            );
+            head.xRot += off.headPitch() * intensity;
+            head.zRot += off.headRoll() * intensity;
+            body.xRot += off.bodyPitch() * intensity;
+            body.yRot += off.bodyYaw() * intensity;
+            body.zRot += off.bodyRoll() * intensity;
+            body.y += off.bodyBobY() * intensity;
+            head.y += off.bodyBobY() * intensity;
         }
-        BaRenderData.MobAnimState ms = state.getRenderDataOrDefault(BaRenderData.MOB_STATE, BaRenderData.MobAnimState.EMPTY);
-        MobAnimMath.Offsets off = MobAnimMath.sampleQuadruped(
-                state.ageInTicks,
-                state.walkAnimationPos,
-                state.walkAnimationSpeed,
-                BaConfig.flinchAndDeath.get() ? ms.hurtTime() : 0.0F,
-                ms.seed()
-        );
-        head.xRot += off.headPitch() * intensity;
-        head.zRot += off.headRoll() * intensity;
-        body.xRot += off.bodyPitch() * intensity;
-        body.yRot += off.bodyYaw() * intensity;
-        body.zRot += off.bodyRoll() * intensity;
-        body.y += off.bodyBobY() * intensity;
-        head.y += off.bodyBobY() * intensity;
 
         ba$updateQuadJoints(state, intensity);
     }
 
     @Unique
     private void ba$updateQuadJoints(LivingEntityRenderState state, float intensity) {
-        boolean want = BaConfig.playerJoints.get() && BaConfig.mobAnimations.get();
+        boolean want = BaConfig.playerJoints.get() && BaConfig.mobAnimations.get() && intensity > 0.001F;
         if (!want && !ba$qBuilt) {
             return;
         }
@@ -122,6 +119,16 @@ abstract class QuadrupedModelMixin {
             ((ModelPartAccessor) (Object) leftHindLeg).ba$setCubes(want ? ba$qSplitLH.upper() : ba$qOrigLH);
             ((ModelPartAccessor) (Object) rightFrontLeg).ba$setCubes(want ? ba$qSplitRF.upper() : ba$qOrigRF);
             ((ModelPartAccessor) (Object) leftFrontLeg).ba$setCubes(want ? ba$qSplitLF.upper() : ba$qOrigLF);
+            ba$qRH.visible = want;
+            ba$qLH.visible = want;
+            ba$qRF.visible = want;
+            ba$qLF.visible = want;
+            if (!want) {
+                ba$qRH.setRotation(0.0F, 0.0F, 0.0F);
+                ba$qLH.setRotation(0.0F, 0.0F, 0.0F);
+                ba$qRF.setRotation(0.0F, 0.0F, 0.0F);
+                ba$qLF.setRotation(0.0F, 0.0F, 0.0F);
+            }
             ba$qActive = want;
         }
         if (!want) {

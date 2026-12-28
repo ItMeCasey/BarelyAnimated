@@ -73,7 +73,7 @@ abstract class PlayerModelMixin {
             model.rightArm.zRot += stride.rightArmZ() * intensity;
             model.leftArm.zRot += stride.leftArmZ() * intensity;
 
-            if (ps.flying() && ps.emote() == null) {
+            if (ps.flying() && !ps.hasEmote()) {
                 MovementPoses.Pose f = MovementPoses.fly(state.ageInTicks / 20.0F, Math.max(0.4F, state.walkAnimationSpeed * 1.2F));
                 float w = 0.90F * intensity;
                 model.head.xRot += f.headX() * w;
@@ -88,7 +88,7 @@ abstract class PlayerModelMixin {
                 extraLElbow += f.leftElbowX() * w;
                 extraRKnee += f.rightKneeX() * w;
                 extraLKnee += f.leftKneeX() * w;
-            } else if (ps.swimming() && ps.emote() == null && state.walkAnimationSpeed > 0.05F) {
+            } else if (ps.swimming() && !ps.hasEmote() && state.walkAnimationSpeed > 0.05F) {
                 MovementPoses.Pose sw = MovementPoses.swim(state.ageInTicks * 0.28F, Math.min(1.0F, state.walkAnimationSpeed * 1.8F));
                 float w = 0.90F * intensity;
                 model.body.yRot += sw.bodyY() * w;
@@ -103,7 +103,7 @@ abstract class PlayerModelMixin {
                 extraLElbow += sw.leftElbowX() * w;
                 extraRKnee += sw.rightKneeX() * w;
                 extraLKnee += sw.leftKneeX() * w;
-            } else if (ps.climbing() && !ps.consuming() && ps.emote() == null) {
+            } else if (ps.climbing() && !ps.consuming() && !ps.hasEmote()) {
                 MovementPoses.Pose c = MovementPoses.climb(ps.climbPhase(), ps.climbSpeed());
                 float w = Mth.clamp(ps.climbSpeed(), 0.0F, 1.0F) * intensity;
                 model.rightArm.xRot = Mth.lerp(w, model.rightArm.xRot, c.rightArmX());
@@ -116,7 +116,7 @@ abstract class PlayerModelMixin {
                 extraLElbow += c.leftElbowX() * intensity;
                 extraRKnee += c.rightKneeX() * intensity;
                 extraLKnee += c.leftKneeX() * intensity;
-            } else if (ps.emote() == null) {
+            } else if (!ps.hasEmote()) {
                 if (ps.lightRight() && !(ps.consuming() && ps.consumeRightHand())) {
                     MovementPoses.Pose light = MovementPoses.holdLight(true);
                     model.rightArm.xRot = Mth.lerp(0.85F * intensity, model.rightArm.xRot, light.rightArmX());

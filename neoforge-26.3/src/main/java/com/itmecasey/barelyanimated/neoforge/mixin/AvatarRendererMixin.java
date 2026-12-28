@@ -42,7 +42,7 @@ abstract class AvatarRendererMixin {
             poseStack.translate(0.0F, -0.95F * env, 0.0F);
             return;
         }
-        if (BaConfig.playerMovement.get() && ps.emote() == null) {
+        if (BaConfig.playerMovement.get() && !ps.hasEmote()) {
             float intensity = BaConfig.intensityFactor();
             if (ps.flying() && state.walkAnimationSpeed > 0.08F && !state.isFallFlying) {
                 float w = Math.min(1.0F, state.walkAnimationSpeed * 1.4F) * intensity;

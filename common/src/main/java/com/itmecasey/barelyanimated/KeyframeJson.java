@@ -44,6 +44,9 @@ public final class KeyframeJson {
         if (id.isBlank()) {
             throw new IllegalArgumentException("Emote JSON requires non-empty 'id'");
         }
+        if (id.trim().length() > 32) {
+            throw new IllegalArgumentException("Emote 'id' must be 32 characters or fewer: " + id);
+        }
         String displayName = asString(map.get("displayName"), id);
         boolean looping = asBoolean(map.get("looping"), false);
         boolean cancelOnMove = asBoolean(map.get("cancelOnMove"), false);

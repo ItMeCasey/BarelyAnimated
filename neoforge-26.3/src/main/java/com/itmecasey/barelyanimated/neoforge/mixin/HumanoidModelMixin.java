@@ -39,40 +39,38 @@ abstract class HumanoidModelMixin {
     )
     private void ba$animateBiped(HumanoidRenderState state, CallbackInfo info) {
         HumanoidModel<?> model = (HumanoidModel<?>) (Object) this;
-        if (model instanceof PlayerModel) {
-            return;
-        }
-        if (!BaConfig.mobAnimations.get()) {
+        // Skip player models (handled by PlayerModelMixin) and plain HumanoidModel armor layers
+        if (model instanceof PlayerModel || model.getClass() == HumanoidModel.class) {
             return;
         }
         float intensity = BaConfig.intensityFactor();
-        if (intensity <= 0.001F) {
-            return;
+        boolean animOn = BaConfig.mobAnimations.get() && intensity > 0.001F;
+        if (animOn) {
+            BaRenderData.MobAnimState ms = state.getRenderDataOrDefault(BaRenderData.MOB_STATE, BaRenderData.MobAnimState.EMPTY);
+            MobAnimMath.Offsets off = MobAnimMath.sampleBiped(
+                    state.ageInTicks,
+                    state.walkAnimationPos,
+                    state.walkAnimationSpeed,
+                    BaConfig.flinchAndDeath.get() ? ms.hurtTime() : 0.0F,
+                    ms.seed()
+            );
+            model.head.xRot += off.headPitch() * intensity;
+            model.head.zRot += off.headRoll() * intensity;
+            model.body.xRot += off.bodyPitch() * intensity;
+            model.body.yRot += off.bodyYaw() * intensity;
+            model.body.zRot += off.bodyRoll() * intensity;
+            model.body.y += off.bodyBobY() * intensity;
+            model.head.y += off.bodyBobY() * intensity;
+            model.rightArm.zRot += off.armSwayZ() * intensity;
+            model.leftArm.zRot -= off.armSwayZ() * intensity;
         }
-        BaRenderData.MobAnimState ms = state.getRenderDataOrDefault(BaRenderData.MOB_STATE, BaRenderData.MobAnimState.EMPTY);
-        MobAnimMath.Offsets off = MobAnimMath.sampleBiped(
-                state.ageInTicks,
-                state.walkAnimationPos,
-                state.walkAnimationSpeed,
-                BaConfig.flinchAndDeath.get() ? ms.hurtTime() : 0.0F,
-                ms.seed()
-        );
-        model.head.xRot += off.headPitch() * intensity;
-        model.head.zRot += off.headRoll() * intensity;
-        model.body.xRot += off.bodyPitch() * intensity;
-        model.body.yRot += off.bodyYaw() * intensity;
-        model.body.zRot += off.bodyRoll() * intensity;
-        model.body.y += off.bodyBobY() * intensity;
-        model.head.y += off.bodyBobY() * intensity;
-        model.rightArm.zRot += off.armSwayZ() * intensity;
-        model.leftArm.zRot -= off.armSwayZ() * intensity;
 
         ba$updateMobJoints(model, state, intensity);
     }
 
     @Unique
     private void ba$updateMobJoints(HumanoidModel<?> model, HumanoidRenderState state, float intensity) {
-        boolean want = BaConfig.playerJoints.get() && BaConfig.mobAnimations.get();
+        boolean want = BaConfig.playerJoints.get() && BaConfig.mobAnimations.get() && intensity > 0.001F;
         if (!want && !ba$mobJointsBuilt) {
             return;
         }
@@ -85,14 +83,18 @@ abstract class HumanoidModelMixin {
                 ba$mobJointsBuilt = true;
                 return;
             }
-            ba$mSplitRA = SegmentedLimbs.splitCubes(ba$mOrigRA, SegmentedLimbs.ELBOW_PIVOT_Y);
-            ba$mSplitLA = SegmentedLimbs.splitCubes(ba$mOrigLA, SegmentedLimbs.ELBOW_PIVOT_Y);
-            ba$mSplitRL = SegmentedLimbs.splitCubes(ba$mOrigRL, SegmentedLimbs.KNEE_PIVOT_Y);
-            ba$mSplitLL = SegmentedLimbs.splitCubes(ba$mOrigLL, SegmentedLimbs.KNEE_PIVOT_Y);
-            ba$mRF = SegmentedLimbs.createJoint(ba$mSplitRA.lower(), Map.of(), SegmentedLimbs.ELBOW_PIVOT_Y);
-            ba$mLF = SegmentedLimbs.createJoint(ba$mSplitLA.lower(), Map.of(), SegmentedLimbs.ELBOW_PIVOT_Y);
-            ba$mRS = SegmentedLimbs.createJoint(ba$mSplitRL.lower(), Map.of(), SegmentedLimbs.KNEE_PIVOT_Y);
-            ba$mLS = SegmentedLimbs.createJoint(ba$mSplitLL.lower(), Map.of(), SegmentedLimbs.KNEE_PIVOT_Y);
+            ModelPart.Cube armSample = ba$mOrigRA.get(0);
+            ModelPart.Cube legSample = ba$mOrigRL.get(0);
+            float elbowY = (armSample.minY + armSample.maxY) * 0.5F;
+            float kneeY = (legSample.minY + legSample.maxY) * 0.5F;
+            ba$mSplitRA = SegmentedLimbs.splitCubes(ba$mOrigRA, elbowY);
+            ba$mSplitLA = SegmentedLimbs.splitCubes(ba$mOrigLA, elbowY);
+            ba$mSplitRL = SegmentedLimbs.splitCubes(ba$mOrigRL, kneeY);
+            ba$mSplitLL = SegmentedLimbs.splitCubes(ba$mOrigLL, kneeY);
+            ba$mRF = SegmentedLimbs.createJoint(ba$mSplitRA.lower(), Map.of(), elbowY);
+            ba$mLF = SegmentedLimbs.createJoint(ba$mSplitLA.lower(), Map.of(), elbowY);
+            ba$mRS = SegmentedLimbs.createJoint(ba$mSplitRL.lower(), Map.of(), kneeY);
+            ba$mLS = SegmentedLimbs.createJoint(ba$mSplitLL.lower(), Map.of(), kneeY);
             ba$attach(model.rightArm, "ba_mob_rf", ba$mRF);
             ba$attach(model.leftArm, "ba_mob_lf", ba$mLF);
             ba$attach(model.rightLeg, "ba_mob_rs", ba$mRS);
@@ -107,6 +109,16 @@ abstract class HumanoidModelMixin {
             ((ModelPartAccessor) (Object) model.leftArm).ba$setCubes(want ? ba$mSplitLA.upper() : ba$mOrigLA);
             ((ModelPartAccessor) (Object) model.rightLeg).ba$setCubes(want ? ba$mSplitRL.upper() : ba$mOrigRL);
             ((ModelPartAccessor) (Object) model.leftLeg).ba$setCubes(want ? ba$mSplitLL.upper() : ba$mOrigLL);
+            ba$mRF.visible = want;
+            ba$mLF.visible = want;
+            ba$mRS.visible = want;
+            ba$mLS.visible = want;
+            if (!want) {
+                ba$mRF.setRotation(0.0F, 0.0F, 0.0F);
+                ba$mLF.setRotation(0.0F, 0.0F, 0.0F);
+                ba$mRS.setRotation(0.0F, 0.0F, 0.0F);
+                ba$mLS.setRotation(0.0F, 0.0F, 0.0F);
+            }
             ba$mobJointsActive = want;
         }
         if (!want) {
