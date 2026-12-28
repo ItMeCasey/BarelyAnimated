@@ -19,7 +19,7 @@ import net.neoforged.neoforge.common.NeoForge; // core-bypass: Core has no first
 
 /** Client entry point: keybind, config screen, emote auto-cancel, and first-person breathing polish. */
 public final class BaClient {
-    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
+    private static final KeyMapping.Category CATEGORY = new KeyMapping.Category(
             Identifier.fromNamespaceAndPath(ModInfo.ID, "main")
     );
     // core-bypass: registered through BarelyCoreClient.keyMapping below
