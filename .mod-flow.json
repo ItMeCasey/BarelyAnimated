@@ -1,0 +1,10 @@
+{
+  "stage": "created",
+  "id": "barelyanimated",
+  "name": "Barely Animated",
+  "repo": "ItMeCasey/BarelyAnimated",
+  "private": false,
+  "approved": "yes",
+  "module": "neoforge-26.3",
+  "core": true
+}
