@@ -11,7 +11,16 @@ public final class NeoForgeEntry {
         BaConfig.register();
         EmotePayloads.register();
         EmoteCommand.register();
+        BarelyCoreEvents.playerJoin(player -> EmoteState.allServerEmotes().forEach((id, active) -> {
+            if (active.emote().looping() || active.elapsedSeconds() < active.emote().durationSeconds()) {
+                com.itmecasey.barelycore.api.network.BarelyCorePayloads.sendToPlayer(
+                        player,
+                        new EmotePayloads.SyncEmote(id, active.emote().id())
+                );
+            }
+        }));
         BarelyCoreEvents.playerLeave(player -> EmoteState.clearServer(player.getUUID()));
+        BarelyCoreEvents.serverStopping(ignored -> EmoteState.clearAllServer());
 
         if (FMLEnvironment.getDist().isClient()) {
             try {

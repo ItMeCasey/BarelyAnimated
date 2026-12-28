@@ -37,6 +37,14 @@ public final class EmoteState {
         SERVER.remove(playerId);
     }
 
+    public static void clearAllServer() {
+        SERVER.clear();
+    }
+
+    public static Map<UUID, Active> allServerEmotes() {
+        return SERVER;
+    }
+
     public static void setClientEmote(UUID playerId, @Nullable Emote emote) {
         if (emote == null) {
             CLIENT.remove(playerId);

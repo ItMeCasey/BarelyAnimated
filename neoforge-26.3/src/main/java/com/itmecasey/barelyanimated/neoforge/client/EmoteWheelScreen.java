@@ -24,6 +24,7 @@ public final class EmoteWheelScreen extends Screen {
     private static final int TEXT = 0xFFF4F2FF;
     private static final int MUTED = 0xFFA9A4C8;
 
+    private static final Emote[] EMOTES = Emote.values();
     private static final int RADIUS = 92;
     private static final int PILL_W = 70;
     private static final int PILL_H = 18;
@@ -45,11 +46,10 @@ public final class EmoteWheelScreen extends Screen {
 
         int cx = width / 2;
         int cy = height / 2;
-        Emote[] all = Emote.values();
         hoveredIndex = -1;
 
-        for (int i = 0; i < all.length; i++) {
-            double angle = (i / (double) all.length) * Math.PI * 2.0 - Math.PI / 2.0;
+        for (int i = 0; i < EMOTES.length; i++) {
+            double angle = (i / (double) EMOTES.length) * Math.PI * 2.0 - Math.PI / 2.0;
             int px = cx + (int) Math.round(Math.cos(angle) * RADIUS) - PILL_W / 2;
             int py = cy + (int) Math.round(Math.sin(angle) * RADIUS) - PILL_H / 2;
 
@@ -66,7 +66,7 @@ public final class EmoteWheelScreen extends Screen {
             g.fill(px, py, px + 1, py + PILL_H, bd);
             g.fill(px + PILL_W - 1, py, px + PILL_W, py + PILL_H, bd);
 
-            String label = all[i].displayName();
+            String label = EMOTES[i].displayName();
             int tw = font.width(label);
             g.text(font, label, px + (PILL_W - tw) / 2, py + 5, hover ? ACCENT : TEXT, false);
         }
@@ -78,7 +78,7 @@ public final class EmoteWheelScreen extends Screen {
         g.fill(cx - 28, cy + 11, cx + 28, cy + 12, centerHover ? ACCENT : BORDER);
         g.fill(cx - 28, cy - 12, cx - 27, cy + 12, centerHover ? ACCENT : BORDER);
         g.fill(cx + 27, cy - 12, cx + 28, cy + 12, centerHover ? ACCENT : BORDER);
-        String centerText = hoveredIndex >= 0 ? all[hoveredIndex].displayName() : "Stop";
+        String centerText = hoveredIndex >= 0 ? EMOTES[hoveredIndex].displayName() : "Stop";
         g.text(font, centerText, cx - font.width(centerText) / 2, cy - 4, centerHover ? ACCENT : MUTED, false);
     }
 
@@ -92,13 +92,12 @@ public final class EmoteWheelScreen extends Screen {
         double mx = event.x();
         double my = event.y();
 
-        Emote[] all = Emote.values();
-        for (int i = 0; i < all.length; i++) {
-            double angle = (i / (double) all.length) * Math.PI * 2.0 - Math.PI / 2.0;
+        for (int i = 0; i < EMOTES.length; i++) {
+            double angle = (i / (double) EMOTES.length) * Math.PI * 2.0 - Math.PI / 2.0;
             int px = cx + (int) Math.round(Math.cos(angle) * RADIUS) - PILL_W / 2;
             int py = cy + (int) Math.round(Math.sin(angle) * RADIUS) - PILL_H / 2;
             if (mx >= px && mx <= px + PILL_W && my >= py && my <= py + PILL_H) {
-                trigger(all[i]);
+                trigger(EMOTES[i]);
                 onClose();
                 return true;
             }

@@ -233,14 +233,14 @@ abstract class PlayerModelMixin {
         ba$rightPantsLower.visible = state.showRightPants;
         ba$leftPantsLower.visible = state.showLeftPants;
 
-        JointSolver.Angles a = JointSolver.sampleLocomotion(
+        JointSolver.Angles a = (ps.emote() != null ? JointSolver.Angles.ZERO : JointSolver.sampleLocomotion(
                 state.walkAnimationPos,
                 state.walkAnimationSpeed,
                 state.isCrouching,
                 ps.sprinting(),
                 ps.swimming(),
                 ps.airborne()
-        ).scale(intensity);
+        )).scale(intensity);
 
         ba$rightForearm.setRotation(
                 Mth.clamp(a.rightElbowX() + extraRElbow, -2.0F, 0.35F),

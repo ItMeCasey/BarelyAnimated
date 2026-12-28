@@ -4,6 +4,7 @@ import com.itmecasey.barelyanimated.Emote;
 import com.itmecasey.barelyanimated.ModInfo;
 import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
 import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -20,7 +21,7 @@ public final class EmotePayloads {
     public record RequestEmote(String emoteId) implements CustomPacketPayload {
         public static final Type<RequestEmote> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ModInfo.ID, "request_emote"));
         public static final StreamCodec<RegistryFriendlyByteBuf, RequestEmote> CODEC = StreamCodec.composite(
-                ByteBufCodecs.STRING_UTF8, RequestEmote::emoteId,
+                ByteBufCodecs.stringUtf8(32), RequestEmote::emoteId,
                 RequestEmote::new
         );
 
@@ -35,8 +36,8 @@ public final class EmotePayloads {
     public record SyncEmote(UUID playerId, String emoteId) implements CustomPacketPayload {
         public static final Type<SyncEmote> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ModInfo.ID, "sync_emote"));
         public static final StreamCodec<RegistryFriendlyByteBuf, SyncEmote> CODEC = StreamCodec.composite(
-                ByteBufCodecs.STRING_UTF8.map(UUID::fromString, UUID::toString), SyncEmote::playerId,
-                ByteBufCodecs.STRING_UTF8, SyncEmote::emoteId,
+                UUIDUtil.STREAM_CODEC, SyncEmote::playerId,
+                ByteBufCodecs.stringUtf8(32), SyncEmote::emoteId,
                 SyncEmote::new
         );
 
@@ -57,6 +58,9 @@ public final class EmotePayloads {
     }
 
     private static void handleRequest(RequestEmote payload, ServerPlayer sender) {
+        if (!sender.isAlive() || sender.isSpectator()) {
+            return;
+        }
         String raw = payload.emoteId() == null ? "" : payload.emoteId();
         if (raw.isBlank()) {
             EmoteState.setServerEmote(sender, null);

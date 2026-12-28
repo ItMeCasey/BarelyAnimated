@@ -155,7 +155,7 @@ public final class SegmentedLimbs {
                 Math.max(0.0F, maxY - minY),
                 Math.max(0.0F, src.maxZ - src.minZ),
                 0.0F, 0.0F, 0.0F, false, 64.0F, 64.0F,
-                EnumSet.noneOf(Direction.class)
+                EnumSet.allOf(Direction.class)
         );
         System.arraycopy(polygons, 0, copy.polygons, 0, Math.min(polygons.length, copy.polygons.length));
         if (polygons.length > copy.polygons.length) {
