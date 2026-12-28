@@ -97,6 +97,16 @@ public final class BaClient {
                 }
 
                 EmoteState.Active active = BaConfig.emotes.get() ? EmoteState.clientEmote(avatar.getUUID()) : null;
+                if (active != null) {
+                    state.getMainHandItemState().clear();
+                    if (state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT) {
+                        state.rightHandItemStack = ItemStack.EMPTY;
+                        state.rightArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
+                    } else {
+                        state.leftHandItemStack = ItemStack.EMPTY;
+                        state.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
+                    }
+                }
                 Emote emote = active != null ? active.builtin() : null;
                 String customId = (active != null && active.custom() != null) ? active.id() : "";
                 float elapsed = active != null ? active.elapsedSeconds() : 0.0F;
@@ -147,11 +157,17 @@ public final class BaClient {
     }
 
     private static void onRenderHand(RenderHandEvent event) {
-        if (!BaConfig.firstPersonPolish.get()) {
-            return;
-        }
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
+            return;
+        }
+        if (event.getHand() == InteractionHand.MAIN_HAND
+                && BaConfig.emotes.get()
+                && EmoteState.clientEmote(mc.player.getUUID()) != null) {
+            event.setCanceled(true);
+            return;
+        }
+        if (!BaConfig.firstPersonPolish.get()) {
             return;
         }
         float intensity = BaConfig.intensityFactor();
