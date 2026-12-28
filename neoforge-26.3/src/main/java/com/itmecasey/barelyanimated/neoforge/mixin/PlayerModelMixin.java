@@ -170,7 +170,7 @@ abstract class PlayerModelMixin {
                 extraLElbow += bd.leftElbowX() * w;
             }
             if (!ps.hasEmote() && ps.attackSwing() > 0.01F) {
-                MovementPoses.Pose sw = MovementPoses.swingFollowThrough(ps.attackSwing(), state.attackArm == net.minecraft.world.entity.HumanoidArm.RIGHT);
+                MovementPoses.Pose sw = MovementPoses.swingFollowThrough(ps.attackSwing(), state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT);
                 float w = intensity;
                 model.body.xRot += sw.bodyX() * w;
                 model.body.yRot += sw.bodyY() * w;
