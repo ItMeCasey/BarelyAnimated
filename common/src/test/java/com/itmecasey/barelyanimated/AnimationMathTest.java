@@ -147,4 +147,19 @@ final class AnimationMathTest {
         assertTrue(CustomEmoteRegistry.get("test_wave").isPresent());
         CustomEmoteRegistry.clear();
     }
+
+    @Test
+    void headFirstTurnStaresThenCatchesUp() {
+        HeadFirstTurn.clear();
+        assertEquals(0.0F, HeadFirstTurn.update(1, 0.0F, 0.0F, false));
+        float lagStart = HeadFirstTurn.update(1, 45.0F, 2.0F, false);
+        assertTrue(lagStart > 35.0F, "body should hold back so head stares first");
+        // After stare delay (0.65s = 13 ticks), body smoothly turns toward 45 deg
+        float lagLater = lagStart;
+        for (int tick = 4; tick <= 34; tick += 2) {
+            lagLater = HeadFirstTurn.update(1, 45.0F, tick, false);
+        }
+        assertTrue(Math.abs(lagLater) < Math.abs(lagStart), "body should catch up after stare");
+        HeadFirstTurn.clear();
+    }
 }

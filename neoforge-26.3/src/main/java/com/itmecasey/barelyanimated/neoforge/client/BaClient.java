@@ -47,7 +47,10 @@ public final class BaClient {
 
     public static void install(IEventBus modBus) {
         BarelyCoreClient.configScreen(ModInfo.ID);
-        BarelyCoreClient.clientLeave(EmoteState::clearAllClient);
+        BarelyCoreClient.clientLeave(() -> {
+            EmoteState.clearAllClient();
+            com.itmecasey.barelyanimated.HeadFirstTurn.clear();
+        });
         BarelyCoreClient.keyMapping(EMOTE_WHEEL, mc -> {
             if (!BaConfig.emotes.get() || mc.player == null || mc.gui.screen() != null) {
                 return;

@@ -1,6 +1,7 @@
 package com.itmecasey.barelyanimated.neoforge.mixin;
 
 import com.itmecasey.barelyanimated.DeathAnim;
+import com.itmecasey.barelyanimated.HeadFirstTurn;
 import com.itmecasey.barelyanimated.neoforge.BaConfig;
 import com.itmecasey.barelyanimated.neoforge.client.BaRenderData;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -14,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Extracts hurtTime, deathTime, and deterministic seed, and applies procedural death-fall rotations to mobs. */
+/** Extracts hurtTime/deathTime/seed, head-first stare body lag, and procedural death-fall rotations for mobs. */
 @Mixin(LivingEntityRenderer.class)
 abstract class LivingEntityRendererMixin {
     @Inject(
@@ -25,26 +26,37 @@ abstract class LivingEntityRendererMixin {
         int seed = entity.getUUID().hashCode();
         float hurtTime = Math.max(0.0F, entity.hurtTime - partialTicks);
         float deathTime = entity.deathTime > 0 ? entity.deathTime + partialTicks : 0.0F;
-        state.setRenderData(BaRenderData.MOB_STATE, new BaRenderData.MobAnimState(seed, hurtTime, deathTime));
+        float bodyLagDeg = 0.0F;
+        if (!(state instanceof AvatarRenderState) && BaConfig.mobAnimations.get() && deathTime <= 0.0F) {
+            boolean moving = state.walkAnimationSpeed > 0.12F;
+            bodyLagDeg = HeadFirstTurn.update(entity.getId(), state.bodyRot, state.ageInTicks, moving);
+        }
+        state.setRenderData(BaRenderData.MOB_STATE, new BaRenderData.MobAnimState(seed, hurtTime, deathTime, bodyLagDeg));
     }
 
     @Inject(
             method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V",
             at = @At("TAIL")
     )
-    private void ba$mobDeathRotation(LivingEntityRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo info) {
-        if (state instanceof AvatarRenderState || !BaConfig.flinchAndDeath.get()) {
+    private void ba$mobRotations(LivingEntityRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo info) {
+        if (state instanceof AvatarRenderState) {
             return;
         }
         BaRenderData.MobAnimState ms = state.getRenderData(BaRenderData.MOB_STATE);
-        if (ms == null || ms.deathTime() <= 0.0F) {
+        if (ms == null) {
             return;
         }
-        float progress = DeathAnim.progress(ms.deathTime());
-        DeathAnim.Pose dp = DeathAnim.sample(ms.seed(), progress);
-        poseStack.translate(0.0F, -dp.bodyDrop() * 0.12F, 0.0F);
-        poseStack.rotateDegrees(Axis.YP, dp.bodyYawDeg() * 0.45F);
-        poseStack.rotateDegrees(Axis.XP, dp.bodyPitchDeg() * 0.25F);
-        poseStack.rotateDegrees(Axis.ZP, dp.bodyRollDeg() * 0.25F);
+        if (BaConfig.flinchAndDeath.get() && ms.deathTime() > 0.0F) {
+            float progress = DeathAnim.progress(ms.deathTime());
+            DeathAnim.Pose dp = DeathAnim.sample(ms.seed(), progress);
+            poseStack.translate(0.0F, -dp.bodyDrop() * 0.12F, 0.0F);
+            poseStack.rotateDegrees(Axis.YP, dp.bodyYawDeg() * 0.45F);
+            poseStack.rotateDegrees(Axis.XP, dp.bodyPitchDeg() * 0.25F);
+            poseStack.rotateDegrees(Axis.ZP, dp.bodyRollDeg() * 0.25F);
+            return;
+        }
+        if (BaConfig.mobAnimations.get() && Math.abs(ms.bodyLagDeg()) > 0.1F) {
+            poseStack.rotateDegrees(Axis.YP, -ms.bodyLagDeg());
+        }
     }
 }

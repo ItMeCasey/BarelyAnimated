@@ -69,6 +69,7 @@ abstract class QuadrupedModelMixin {
                     ms.seed()
             );
             head.xRot += off.headPitch() * intensity;
+            head.yRot += ms.bodyLagDeg() * ((float) Math.PI / 180.0F);
             head.zRot += off.headRoll() * intensity;
             body.xRot += off.bodyPitch() * intensity;
             body.yRot += off.bodyYaw() * intensity;

@@ -42,8 +42,8 @@ public final class BaRenderData {
         }
     }
 
-    public record MobAnimState(int seed, float hurtTime, float deathTime) {
-        public static final MobAnimState EMPTY = new MobAnimState(0, 0.0F, 0.0F);
+    public record MobAnimState(int seed, float hurtTime, float deathTime, float bodyLagDeg) {
+        public static final MobAnimState EMPTY = new MobAnimState(0, 0.0F, 0.0F, 0.0F);
     }
 
     public static final ContextKey<PlayerAnimState> PLAYER_STATE = new ContextKey<>(

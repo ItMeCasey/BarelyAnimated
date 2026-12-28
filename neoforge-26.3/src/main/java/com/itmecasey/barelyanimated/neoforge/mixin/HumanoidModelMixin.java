@@ -55,6 +55,7 @@ abstract class HumanoidModelMixin {
                     ms.seed()
             );
             model.head.xRot += off.headPitch() * intensity;
+            model.head.yRot += ms.bodyLagDeg() * ((float) Math.PI / 180.0F);
             model.head.zRot += off.headRoll() * intensity;
             model.body.xRot += off.bodyPitch() * intensity;
             model.body.yRot += off.bodyYaw() * intensity;
