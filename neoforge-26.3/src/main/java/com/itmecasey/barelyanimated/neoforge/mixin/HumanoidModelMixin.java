@@ -39,8 +39,15 @@ abstract class HumanoidModelMixin {
     )
     private void ba$animateBiped(HumanoidRenderState state, CallbackInfo info) {
         HumanoidModel<?> model = (HumanoidModel<?>) (Object) this;
-        // Skip player models (handled by PlayerModelMixin) and plain HumanoidModel armor layers
-        if (model instanceof PlayerModel || model.getClass() == HumanoidModel.class) {
+        // Skip player models (handled by PlayerModelMixin); keep plain HumanoidModel helmets synced to head turn
+        if (model instanceof PlayerModel) {
+            return;
+        }
+        if (model.getClass() == HumanoidModel.class) {
+            if (BaConfig.mobAnimations.get()) {
+                BaRenderData.MobAnimState ms = state.getRenderDataOrDefault(BaRenderData.MOB_STATE, BaRenderData.MobAnimState.EMPTY);
+                model.head.yRot += ms.bodyLagDeg() * ((float) Math.PI / 180.0F);
+            }
             return;
         }
         float intensity = BaConfig.intensityFactor();

@@ -37,6 +37,9 @@ public final class HeadFirstTurn {
             return 0.0F;
         }
         float nowSec = ageInTicks / 20.0F;
+        if (TRACKS.size() > 256) {
+            TRACKS.entrySet().removeIf(e -> Math.abs(nowSec - e.getValue().lastTimeSec) > 30.0F);
+        }
         Track t = TRACKS.computeIfAbsent(entityId, ignored -> new Track());
         if (!t.initialized || nowSec < t.lastTimeSec || (nowSec - t.lastTimeSec) > 2.0F) {
             t.displayedBodyYaw = targetBodyYawDeg;

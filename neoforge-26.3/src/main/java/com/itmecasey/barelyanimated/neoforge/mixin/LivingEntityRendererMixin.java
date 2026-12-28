@@ -6,11 +6,15 @@ import com.itmecasey.barelyanimated.neoforge.BaConfig;
 import com.itmecasey.barelyanimated.neoforge.client.BaRenderData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.QuadrupedModel;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -18,6 +22,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Extracts hurtTime/deathTime/seed, head-first stare body lag, and procedural death-fall rotations for mobs. */
 @Mixin(LivingEntityRenderer.class)
 abstract class LivingEntityRendererMixin {
+    @Shadow
+    public abstract net.minecraft.client.model.EntityModel<?> getModel();
+
     @Inject(
             method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V",
             at = @At("RETURN")
@@ -27,7 +34,13 @@ abstract class LivingEntityRendererMixin {
         float hurtTime = Math.max(0.0F, entity.hurtTime - partialTicks);
         float deathTime = entity.deathTime > 0 ? entity.deathTime + partialTicks : 0.0F;
         float bodyLagDeg = 0.0F;
-        if (!(state instanceof AvatarRenderState) && BaConfig.mobAnimations.get() && deathTime <= 0.0F) {
+        Object model = getModel();
+        boolean supportsHeadTurn = model instanceof HumanoidModel || model instanceof QuadrupedModel;
+        if (!(state instanceof AvatarRenderState)
+                && supportsHeadTurn
+                && BaConfig.mobAnimations.get()
+                && deathTime <= 0.0F
+                && !state.hasPose(Pose.SLEEPING)) {
             boolean moving = state.walkAnimationSpeed > 0.12F;
             bodyLagDeg = HeadFirstTurn.update(entity.getId(), state.bodyRot, state.ageInTicks, moving);
         }
@@ -55,8 +68,9 @@ abstract class LivingEntityRendererMixin {
             poseStack.rotateDegrees(Axis.ZP, dp.bodyRollDeg() * 0.25F);
             return;
         }
-        if (BaConfig.mobAnimations.get() && Math.abs(ms.bodyLagDeg()) > 0.1F) {
-            poseStack.rotateDegrees(Axis.YP, -ms.bodyLagDeg());
+        if (BaConfig.mobAnimations.get() && !state.hasPose(Pose.SLEEPING) && Math.abs(ms.bodyLagDeg()) > 0.1F) {
+            // Vanilla applies (180 - targetBodyYaw); adding +lag holds the body at displayedBodyYaw
+            poseStack.rotateDegrees(Axis.YP, ms.bodyLagDeg());
         }
     }
 }
