@@ -14,7 +14,7 @@ CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 PROFILE = tempfile.mkdtemp(prefix="barelyanimated-chrome-")
 
 ASSETS = {
-    "banner": (1200, 300, 1),
+    "banner": (800, 150, 2),
     **{
         f"h_{k}": (800, 46, 2)
         for k in ("features", "player", "emotes", "mobs", "custom", "settings", "compat", "faq", "more")
@@ -28,24 +28,30 @@ def main() -> None:
     for name, (w, h, scale) in ASSETS.items():
         target = OUT / f"{name}.png"
         win_h = max(h, 400)
-        subprocess.run(
-            [
-                CHROME,
-                "--headless=new",
-                "--disable-gpu",
-                "--hide-scrollbars",
-                f"--force-device-scale-factor={scale}",
-                "--allow-file-access-from-files",
-                f"--user-data-dir={PROFILE}",
-                "--virtual-time-budget=2000",
-                f"--window-size={w},{win_h}",
-                f"--screenshot={target}",
-                f"{page}#{name}",
-            ],
-            check=True,
-            capture_output=True,
-            timeout=60,
-        )
+        for attempt in range(2):
+            try:
+                subprocess.run(
+                    [
+                        CHROME,
+                        "--headless=new",
+                        "--disable-gpu",
+                        "--hide-scrollbars",
+                        f"--force-device-scale-factor={scale}",
+                        "--allow-file-access-from-files",
+                        f"--user-data-dir={PROFILE}",
+                        "--virtual-time-budget=2000",
+                        f"--window-size={w},{win_h}",
+                        f"--screenshot={target}",
+                        f"{page}#{name}",
+                    ],
+                    check=True,
+                    capture_output=True,
+                    timeout=60,
+                )
+                break
+            except subprocess.TimeoutExpired:
+                if attempt:
+                    raise
         if win_h != h:
             with Image.open(target) as im:
                 cropped = im.crop((0, 0, w * scale, h * scale))

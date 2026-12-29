@@ -1,65 +1,166 @@
 <!doctype html>
 <!--
-  Template for the Barely Animated banners and section headers.
-  Each asset is picked by the URL hash, e.g. banners.html#banner or banners.html#h_features.
+  Renders the Barely Animated banners matching the ItMeCasey Barely series style (Barely Heard / Barely Sorts / Barely Gravestone).
+  Each asset is picked by the URL hash, e.g. banners.html#banner.
   render_banners.py screenshots every asset with headless Chrome.
 -->
 <html>
 <head>
 <meta charset="utf-8">
 <style>
-  :root { --bg0:#0f0e1a; --bg1:#1a1830; --edge:#2e2a46; --cyan:#2ec4d6; --purple:#8a56ac; --text:#f4f2ff; --muted:#a9a4c8; }
+  :root { --bg0:#0f0e1a; --bg1:#1a1830; --edge:#2e2a46; --cyan:#2ec4d6; --text:#f4f2ff; --muted:#a9a4c8; }
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { background:var(--bg0); overflow:hidden; }
   body { font-family:"Bahnschrift","Segoe UI",sans-serif; color:var(--text); }
   .stage { position:relative; overflow:hidden;
-    background: radial-gradient(ellipse at 18% 40%, rgba(46,196,214,.18), transparent 55%),
-      radial-gradient(ellipse at 85% 70%, rgba(138,86,172,.14), transparent 50%),
+    background: radial-gradient(ellipse at 18% 40%, rgba(46,196,214,.16), transparent 55%),
+      radial-gradient(ellipse at 85% 70%, rgba(122,168,255,.10), transparent 50%),
       linear-gradient(160deg, var(--bg1), var(--bg0)); }
   .stage::before { content:""; position:absolute; inset:0; background-size:32px 32px;
     background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
       linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); }
   .stage > * { position:relative; }
-  .icon { image-rendering:pixelated; display:block; filter:drop-shadow(0 10px 24px rgba(0,0,0,.5)); }
-  .banner { width:1200px; height:300px; display:flex; align-items:center; gap:40px; padding:0 56px; }
-  .title { font-size:62px; font-weight:700; letter-spacing:2px;
-    background:linear-gradient(180deg,#b4f6ff,#2ec4d6,#1b7f95); -webkit-background-clip:text; color:transparent; }
-  .subtitle { font-size:22px; color:var(--muted); margin-top:8px; }
-  .header { width:800px; height:46px; display:flex; align-items:center; gap:14px; padding:0 18px;
-    border-bottom:2px solid var(--cyan); }
-  .header .dot { width:10px; height:10px; background:var(--cyan); box-shadow:0 0 8px var(--cyan); }
-  .header h1 { font-size:24px; letter-spacing:1.5px; text-transform:uppercase; }
+  canvas { image-rendering:pixelated; display:block; }
+  .icon { image-rendering:pixelated; display:block; filter:drop-shadow(0 10px 24px rgba(0,0,0,.5)); border-radius:14px; }
+  .icon-sm { image-rendering:pixelated; display:block; filter:drop-shadow(0 4px 10px rgba(0,0,0,.45)); border-radius:6px; }
+  .col { display:flex; flex-direction:column; align-items:flex-start; gap:14px; }
+  .tag { font-size:28px; color:var(--muted); letter-spacing:.5px; }
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script>
-const HEADERS = {
-  h_features: "Features",
-  h_player: "Player Animations",
-  h_emotes: "Emotes",
-  h_mobs: "Mob Animations",
-  h_custom: "Custom Animations",
-  h_settings: "Settings",
-  h_compat: "Compatibility",
-  h_faq: "FAQ",
-  h_more: "More Mods",
+const FONT = {
+  A:[".###.","#...#","#...#","#####","#...#","#...#","#...#"],
+  B:["####.","#...#","#...#","####.","#...#","#...#","####."],
+  C:[".###.","#...#","#....","#....","#....","#...#",".###."],
+  D:["####.","#...#","#...#","#...#","#...#","#...#","####."],
+  E:["#####","#....","#....","####.","#....","#....","#####"],
+  F:["#####","#....","#....","####.","#....","#....","#...."],
+  G:[".###.","#...#","#....","#.###","#...#","#...#",".###."],
+  H:["#...#","#...#","#...#","#####","#...#","#...#","#...#"],
+  I:["###",".#.",".#.",".#.",".#.",".#.","###"],
+  J:["..###","...#.","...#.","...#.","#..#.","#..#.",".##.."],
+  K:["#...#","#..#.","#.#..","##...","#.#..","#..#.","#...#"],
+  L:["#....","#....","#....","#....","#....","#....","#####"],
+  M:["#...#","##.##","#.#.#","#.#.#","#...#","#...#","#...#"],
+  N:["#...#","##..#","#.#.#","#..##","#...#","#...#","#...#"],
+  O:[".###.","#...#","#...#","#...#","#...#","#...#",".###."],
+  P:["####.","#...#","#...#","####.","#....","#....","#...."],
+  Q:[".###.","#...#","#...#","#...#","#.#.#","#..#.",".##.#"],
+  R:["####.","#...#","#...#","####.","#.#..","#..#.","#...#"],
+  S:[".####","#....","#....",".###.","....#","....#","####."],
+  T:["#####","..#..","..#..","..#..","..#..","..#..","..#.."],
+  U:["#...#","#...#","#...#","#...#","#...#","#...#",".###."],
+  V:["#...#","#...#","#...#","#...#","#...#",".#.#.","..#.."],
+  W:["#...#","#...#","#...#","#.#.#","#.#.#","##.##","#...#"],
+  X:["#...#","#...#",".#.#.","..#..",".#.#.","#...#","#...#"],
+  Y:["#...#","#...#",".#.#.","..#..","..#..","..#..","..#.."],
+  Z:["#####","....#","...#.","..#..",".#...","#....","#####"],
+  "&":[".##..","#..#.","#.#..",".#.#.","#..#.","#..#.",".###."],
+  "?":[".###.","#...#","....#","..##.","..#..",".....","..#.."],
+  "!":["#","#","#","#","#",".","#"],
+  ".":[".",".",".",".",".",".","#"],
+  "-":["....","....","....","####","....","....","...."],
+  " ":["...","...","...","...","...","...","..."],
+};
+const GRADIENT = ["#b4f6ff","#96ecf8","#6fdcea","#2ec4d6","#28abc0","#2295ab","#1b7f95"];
+
+function drawPixelTitle(str, s) {
+  const cols = [];
+  for (const ch of str.toUpperCase()) cols.push(FONT[ch] || FONT["?"], null);
+  const w = cols.reduce((n, g) => n + (g ? g[0].length : 1), 0);
+  const c = document.createElement("canvas");
+  c.width = (w + 1) * s; c.height = 8 * s;
+  const ctx = c.getContext("2d");
+  for (const pass of ["shadow", "face"]) {
+    let x = 0;
+    for (const g of cols) {
+      if (!g) { x += 1; continue; }
+      g.forEach((row, y) => [...row].forEach((p, i) => {
+        if (p !== "#") return;
+        const off = pass === "shadow" ? s * .6 : 0;
+        ctx.fillStyle = pass === "shadow" ? "#08070f" : GRADIENT[y];
+        ctx.fillRect((x + i) * s + off, y * s + off, s, s);
+      }));
+      x += g[0].length;
+    }
+  }
+  return c;
+}
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k === "style" ? (e.style.cssText = v) : e.setAttribute(k, v);
+  e.append(...kids);
+  return e;
+}
+function half(c) { c.style.width = c.width / 2 + "px"; c.style.height = c.height / 2 + "px"; return c; }
+function iconImg(px, cls = "icon") { return el("img", {class: cls, src: "../icon/icon_512.png", width: px, height: px}); }
+function canvas(w, h, paint) { const c = el("canvas", {width: w, height: h}); paint(c.getContext("2d")); return c; }
+
+// Stylized articulated rig badge on the right of the hero banner.
+function rigBadge(size) {
+  return canvas(size, size, (x) => {
+    const c = size / 2, r = size * .36;
+    x.strokeStyle = "rgba(255,255,255,.12)"; x.lineWidth = 2;
+    x.beginPath(); x.arc(c, c, r, 0, Math.PI * 2); x.stroke();
+    // Motion arc above waving hand
+    x.strokeStyle = "#2ec4d6"; x.lineWidth = 4;
+    x.beginPath(); x.arc(c + 12, c - 12, r * 0.62, -1.25, -0.15); x.stroke();
+    // Stick/joint rig (head, torso, articulated arms & legs)
+    x.strokeStyle = "#a9a4c8"; x.lineWidth = 3; x.lineCap = "round";
+    // Torso
+    x.beginPath(); x.moveTo(c, c - 14); x.lineTo(c, c + 12); x.stroke();
+    // Head
+    x.fillStyle = "#f4f2ff";
+    x.beginPath(); x.arc(c, c - 24, 8, 0, Math.PI * 2); x.fill();
+    // Left arm down + elbow
+    x.beginPath(); x.moveTo(c, c - 12); x.lineTo(c - 16, c); x.lineTo(c - 20, c + 14); x.stroke();
+    // Right arm waving + elbow
+    x.beginPath(); x.moveTo(c, c - 12); x.lineTo(c + 16, c - 12); x.lineTo(c + 26, c - 28); x.stroke();
+    // Legs + knees
+    x.beginPath(); x.moveTo(c, c + 12); x.lineTo(c - 10, c + 24); x.lineTo(c - 12, c + 36); x.stroke();
+    x.beginPath(); x.moveTo(c, c + 12); x.lineTo(c + 10, c + 24); x.lineTo(c + 12, c + 36); x.stroke();
+    // Glowing cyan joint nodes (elbows & knees)
+    x.fillStyle = "#b4f6ff"; x.strokeStyle = "#2ec4d6"; x.lineWidth = 2;
+    for (const [jx, jy] of [[c - 16, c], [c + 16, c - 12], [c - 10, c + 24], [c + 10, c + 24]]) {
+      x.beginPath(); x.arc(jx, jy, 4, 0, Math.PI * 2); x.fill(); x.stroke();
+    }
+  });
+}
+
+const ASSETS = {
+  banner: [800, 150, (r) => {
+    r.style.cssText += "display:flex;align-items:center;gap:24px;padding:0 28px";
+    r.append(iconImg(104), el("div", {class: "col", style: "gap:10px"}, half(drawPixelTitle("Barely Animated", 9)),
+      el("div", {class: "tag", style: "font-size:21px"}, "Articulated elbows, knees & 12 synced emotes")));
+    r.append(el("div", {style: "margin-left:auto"}, rigBadge(128)));
+  }],
 };
 
-const key = location.hash.slice(1) || "banner";
-const root = document.getElementById("root");
-if (key === "banner") {
-  root.innerHTML = `<div class="stage banner">
-    <img class="icon" src="../icon/icon_256.png" width="210" height="210" alt="">
-    <div>
-      <div class="title">BARELY ANIMATED</div>
-      <div class="subtitle">Articulated elbows &amp; knees, smoother movement, mob life &amp; custom emotes</div>
-    </div>
-  </div>`;
-} else {
-  const label = HEADERS[key] || key.replace(/^h_/, "");
-  root.innerHTML = `<div class="stage header"><span class="dot"></span><h1>${label}</h1></div>`;
+for (const [k, label] of Object.entries({
+  features: "Features",
+  player: "Player Animations",
+  emotes: "Emotes",
+  mobs: "Mob Animations",
+  custom: "Custom Emotes",
+  settings: "Settings",
+  compat: "Compatibility",
+  faq: "FAQ",
+  more: "More Mods",
+})) {
+  ASSETS["h_" + k] = [800, 46, (r) => {
+    r.style.cssText += "display:flex;align-items:center;gap:14px;padding:0 16px;border-top:2px solid var(--cyan)";
+    r.append(iconImg(30, "icon-sm"), half(drawPixelTitle(label, 5)));
+  }];
 }
+
+const name = location.hash.slice(1) || "banner";
+const [w, h, build] = ASSETS[name];
+const root = document.getElementById("root");
+root.className = "stage";
+root.style.cssText = `width:${w}px;height:${h}px`;
+build(root);
 </script>
 </body>
 </html>
