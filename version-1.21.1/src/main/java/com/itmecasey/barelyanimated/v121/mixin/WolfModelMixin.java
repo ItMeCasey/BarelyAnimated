@@ -18,6 +18,11 @@ abstract class WolfModelMixin {
     @Shadow @Final private ModelPart head;
     @Shadow @Final private ModelPart tail;
 
+    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/animal/Wolf;FFFFF)V", at = @At("HEAD"))
+    private void ba$resetWolf(Wolf e, float a, float b, float c, float d, float f, CallbackInfo info) {
+        head.zRot = head.getInitialPose().zRot;
+    }
+
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/animal/Wolf;FFFFF)V", at = @At("TAIL"))
     private void ba$animateWolf(Wolf entity, float walkPos, float walkSpeed, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo info) {
         if (!BaConfig.mobAnimations.get()) return;

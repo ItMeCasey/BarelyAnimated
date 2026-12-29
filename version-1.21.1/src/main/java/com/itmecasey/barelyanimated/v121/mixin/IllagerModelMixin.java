@@ -19,6 +19,12 @@ abstract class IllagerModelMixin {
     @Shadow @Final private ModelPart rightArm;
     @Shadow @Final private ModelPart leftArm;
 
+    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/monster/AbstractIllager;FFFFF)V", at = @At("HEAD"))
+    private void ba$resetIllager(AbstractIllager e, float a, float b, float c, float d, float f, CallbackInfo info) {
+        head.zRot = head.getInitialPose().zRot;
+        head.y = head.getInitialPose().y;
+    }
+
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/monster/AbstractIllager;FFFFF)V", at = @At("TAIL"))
     private void ba$animateIllager(AbstractIllager entity, float walkPos, float walkSpeed, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo info) {
         if (!BaConfig.mobAnimations.get()) return;

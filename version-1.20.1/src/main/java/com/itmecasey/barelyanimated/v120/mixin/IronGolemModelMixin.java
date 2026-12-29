@@ -19,6 +19,13 @@ abstract class IronGolemModelMixin {
     @Shadow @Final private ModelPart rightArm;
     @Shadow @Final private ModelPart leftArm;
 
+    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/animal/IronGolem;FFFFF)V", at = @At("HEAD"))
+    private void ba$resetGolem(IronGolem e, float a, float b, float c, float d, float f, CallbackInfo info) {
+        head.zRot = head.getInitialPose().zRot;
+        rightArm.zRot = rightArm.getInitialPose().zRot;
+        leftArm.zRot = leftArm.getInitialPose().zRot;
+    }
+
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/animal/IronGolem;FFFFF)V", at = @At("TAIL"))
     private void ba$animateGolem(IronGolem entity, float walkPos, float walkSpeed, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo info) {
         if (!BaConfig.mobAnimations.get()) return;

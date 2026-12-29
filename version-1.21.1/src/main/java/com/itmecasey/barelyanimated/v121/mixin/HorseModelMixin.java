@@ -19,6 +19,11 @@ abstract class HorseModelMixin {
     @Shadow @Final protected ModelPart headParts;
     @Shadow @Final private ModelPart tail;
 
+    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/animal/horse/AbstractHorse;FFFFF)V", at = @At("HEAD"))
+    private void ba$resetHorse(AbstractHorse e, float a, float b, float c, float d, float f, CallbackInfo info) {
+        headParts.zRot = headParts.getInitialPose().zRot;
+    }
+
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/animal/horse/AbstractHorse;FFFFF)V", at = @At("TAIL"))
     private void ba$animateHorse(AbstractHorse entity, float walkPos, float walkSpeed, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo info) {
         if (!BaConfig.mobAnimations.get()) return;

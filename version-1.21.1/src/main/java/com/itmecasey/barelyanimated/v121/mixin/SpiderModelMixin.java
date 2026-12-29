@@ -18,6 +18,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class SpiderModelMixin {
     @Shadow @Final private ModelPart head;
 
+    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/Entity;FFFFF)V", at = @At("HEAD"))
+    private void ba$resetSpider(Entity e, float a, float b, float c, float d, float f, CallbackInfo info) {
+        head.zRot = head.getInitialPose().zRot;
+        head.y = head.getInitialPose().y;
+    }
+
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/Entity;FFFFF)V", at = @At("TAIL"))
     private void ba$animateSpider(Entity entity, float walkPos, float walkSpeed, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo info) {
         if (!BaConfig.mobAnimations.get() || !(entity instanceof LivingEntity le)) return;
