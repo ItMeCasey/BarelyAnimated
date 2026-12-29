@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Registers {@code /emote <name>}, {@code /emote stop}, and {@code /emote reload} with tab-completion. */
 public final class EmoteCommand {
-    private static final SuggestionProvider<CommandSourceStack> SUGGESTIONS = (ctx, builder) -> {
+    private static final SuggestionProvider<CommandSourceStack> SUGGESTIONS = net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, ctx, builder) -> {
         builder.suggest("stop");
         for (Emote e : Emote.values()) {
             builder.suggest(e.id());
@@ -22,7 +22,7 @@ public final class EmoteCommand {
             builder.suggest(id);
         }
         return builder.buildFuture();
-    };
+    });
 
     private EmoteCommand() {
     }
