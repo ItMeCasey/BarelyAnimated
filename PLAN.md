@@ -84,6 +84,6 @@ Barely Animated brings smoother, more natural procedural animations to players a
 
 ## Compatibility (required for the first release)
 
-- [ ] BEI, JEI, REI, EMI (whatever this Minecraft version and loader has), or "adds no items, blocks, fluids or recipes"
-- [ ] SMWTI or Jade, or "adds no blocks or entities"
-- [ ] ModJS global, then the KubeJS bridge and datapack JSON
+- [x] BEI, JEI, REI, EMI (whatever this Minecraft version and loader has), or "adds no items, blocks, fluids or recipes" — adds no items, blocks, fluids or recipes.
+- [x] SMWTI or Jade, or "adds no blocks or entities" — adds no blocks or entities.
+- [x] ModJS global, then the KubeJS bridge and datapack JSON — custom emotes are data-driven JSON in `config/barelyanimated/emotes/` with `/emote reload` sync and Mixamo/Roblox converters (`tools/`).
