@@ -3,7 +3,7 @@ package com.itmecasey.barelyanimated.fabric;
 import com.itmecasey.barelyanimated.CustomEmoteRegistry;
 import com.itmecasey.barelyanimated.Emote;
 import com.itmecasey.barelycore.api.event.BarelyCoreEvents;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
@@ -44,11 +44,11 @@ public final class EmoteCommand {
                                 ctx.getSource().sendSuccess(() -> Component.literal("Reloaded " + count + " custom emote(s)."), false);
                                 return 1;
                             }))
-                    .then(Commands.argument("name", StringArgumentType.word())
+                    .then(Commands.argument("name", StringArgument.word())
                             .suggests(SUGGESTIONS)
                             .executes(ctx -> {
                                 ServerPlayer player = ctx.getSource().getPlayerOrException();
-                                String raw = StringArgumentType.getString(ctx, "name");
+                                String raw = StringArgument.getString(ctx, "name");
                                 if ("stop".equalsIgnoreCase(raw)) {
                                     EmoteState.setServerEmoteById(player, null);
                                     EmotePayloads.broadcast(player, "");
