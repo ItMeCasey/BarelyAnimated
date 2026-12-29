@@ -1,10 +1,11 @@
 {
-  "stage": "created",
+  "stage": "tested",
   "id": "barelyanimated",
   "name": "Barely Animated",
   "repo": "ItMeCasey/BarelyAnimated",
   "private": false,
   "approved": "yes",
   "module": "neoforge-26.3",
-  "core": true
+  "core": true,
+  "tested_commit": "58e261df83a5a97d1ff76c6456f42cc6a4759bb8"
 }
