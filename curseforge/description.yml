@@ -1,0 +1,54 @@
+folder: BarelyAnimated
+name: Barely Animated
+discord: https://discord.gg/A2ZGTyuf6x
+wiki: https://itmecasey.com/wiki/barelyanimated/
+summary: Smoother procedural animations for players and mobs, articulated elbows and knees, and 12 multiplayer-synced emotes.
+sections:
+- header: player
+  title: Player articulation & movement
+  text: '- Articulated elbows and knees on player skin and outer sleeve/pants layers, keeping worn armor untouched.
+
+    - Choose between `CLASSIC`, `SEGMENTED` (default), or `SMOOTH_BEND` limb styles in the config.
+
+    - Natural idle breathing, walk/sprint/strafe stride polish, swimming freestyle strokes, treading water, flying, climbing, landing squash, bow draw, swing follow-through, low-HP limp, riding posture, hit flinches, and 4 deterministic death-fall variants.
+
+    - Subtle first-person breathing, micro-sway, and main-hand item hiding during emotes.'
+- header: emotes
+  title: Emotes & radial wheel
+  text: '- 12 built-in multiplayer-synced emotes: Wave, Sit, Point, Cheer, Clap, Shrug, Bow, Facepalm, Dance, Lay Down, Salute, and Think.
+
+    - Open the radial picker with `B` (configurable), or run `/emote <id>` and `/emote stop`.
+
+    - Scroll to paginate when custom emotes are added.'
+- header: mobs
+  title: Mob animations
+  text: '- Procedural breathing, stride bounce, head tilt, hurt recoil, and death falls across bipeds, quadrupeds, villagers, illagers, iron golems, creepers, spiders, wolves, chickens, and horses.
+
+    - Elbows and knees on humanoid mobs, periodic grazing head-dips on quadrupeds, lively wolf tail wags, and head-first turning (mobs turn their head to stare briefly before their body catches up).'
+- header: custom
+  title: Custom Mixamo & Roblox emotes
+  text: '- Drop JSON keyframe clips into `config/barelyanimated/emotes/` and run `/emote reload` to sync them to every player.
+
+    - Includes converter scripts for Mixamo FBX/BVH and Roblox R15 keyframe exports.'
+- header: settings
+  title: Config
+  text: '- Toggles for player joints, limb style (`CLASSIC`, `SEGMENTED`, `SMOOTH_BEND`), player movement, first-person polish, mob animations, flinch/death falls, and emotes.
+
+    - Overall animation intensity slider.'
+- header: compat
+  title: Compatibility
+  text: '- Requires Barely Core.
+
+    - Automatically detects OperatorsArmory and steps aside so limbs are never double-split.'
+faq:
+- - Does the server need it?
+  - Optional for solo/visuals, required on the server for multiplayer-synced emotes and `/emote`.
+- - How do I open the emote wheel?
+  - Press `B` (configurable in Controls), or use `/emote <name>`.
+- - Can I use it in my modpack?
+  - Yes.
+series: Barely
+related:
+- BarelyHeard
+- BarelySorts
+- BarelyGravestone

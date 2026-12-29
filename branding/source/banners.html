@@ -1,0 +1,65 @@
+<!doctype html>
+<!--
+  Template for the Barely Animated banners and section headers.
+  Each asset is picked by the URL hash, e.g. banners.html#banner or banners.html#h_features.
+  render_banners.py screenshots every asset with headless Chrome.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --bg0:#0f0e1a; --bg1:#1a1830; --edge:#2e2a46; --cyan:#2ec4d6; --purple:#8a56ac; --text:#f4f2ff; --muted:#a9a4c8; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { background:var(--bg0); overflow:hidden; }
+  body { font-family:"Bahnschrift","Segoe UI",sans-serif; color:var(--text); }
+  .stage { position:relative; overflow:hidden;
+    background: radial-gradient(ellipse at 18% 40%, rgba(46,196,214,.18), transparent 55%),
+      radial-gradient(ellipse at 85% 70%, rgba(138,86,172,.14), transparent 50%),
+      linear-gradient(160deg, var(--bg1), var(--bg0)); }
+  .stage::before { content:""; position:absolute; inset:0; background-size:32px 32px;
+    background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); }
+  .stage > * { position:relative; }
+  .icon { image-rendering:pixelated; display:block; filter:drop-shadow(0 10px 24px rgba(0,0,0,.5)); }
+  .banner { width:1200px; height:300px; display:flex; align-items:center; gap:40px; padding:0 56px; }
+  .title { font-size:62px; font-weight:700; letter-spacing:2px;
+    background:linear-gradient(180deg,#b4f6ff,#2ec4d6,#1b7f95); -webkit-background-clip:text; color:transparent; }
+  .subtitle { font-size:22px; color:var(--muted); margin-top:8px; }
+  .header { width:800px; height:46px; display:flex; align-items:center; gap:14px; padding:0 18px;
+    border-bottom:2px solid var(--cyan); }
+  .header .dot { width:10px; height:10px; background:var(--cyan); box-shadow:0 0 8px var(--cyan); }
+  .header h1 { font-size:24px; letter-spacing:1.5px; text-transform:uppercase; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const HEADERS = {
+  h_features: "Features",
+  h_player: "Player Animations",
+  h_emotes: "Emotes",
+  h_mobs: "Mob Animations",
+  h_custom: "Custom Animations",
+  h_settings: "Settings",
+  h_compat: "Compatibility",
+  h_faq: "FAQ",
+  h_more: "More Mods",
+};
+
+const key = location.hash.slice(1) || "banner";
+const root = document.getElementById("root");
+if (key === "banner") {
+  root.innerHTML = `<div class="stage banner">
+    <img class="icon" src="../icon/icon_256.png" width="210" height="210" alt="">
+    <div>
+      <div class="title">BARELY ANIMATED</div>
+      <div class="subtitle">Articulated elbows &amp; knees, smoother movement, mob life &amp; custom emotes</div>
+    </div>
+  </div>`;
+} else {
+  const label = HEADERS[key] || key.replace(/^h_/, "");
+  root.innerHTML = `<div class="stage header"><span class="dot"></span><h1>${label}</h1></div>`;
+}
+</script>
+</body>
+</html>

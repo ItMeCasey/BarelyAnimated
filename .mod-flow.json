@@ -1,5 +1,5 @@
 {
-  "stage": "played",
+  "stage": "branded",
   "id": "barelyanimated",
   "name": "Barely Animated",
   "repo": "ItMeCasey/BarelyAnimated",
@@ -12,5 +12,6 @@
   "played": {
     "date": "2026-12-29",
     "quote": "they look good"
-  }
+  },
+  "no_diorama": "Pure procedural animation and emote mod with no custom blocks, items, or entities."
 }
