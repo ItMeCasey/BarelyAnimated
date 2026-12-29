@@ -37,11 +37,14 @@ public final class EmoteCommand {
                         EmotePayloads.broadcast(player, "");
                         return 1;
                     }))
-                    .then(Commands.literal("reload").executes(ctx -> {
-                        int count = CustomEmoteLoader.reload();
-                        ctx.getSource().sendSuccess(() -> Component.literal("Reloaded " + count + " custom emote(s)."), false);
-                        return 1;
-                    }))
+                    .then(Commands.literal("reload")
+                            .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                            .executes(ctx -> {
+                                int count = CustomEmoteLoader.reload();
+                                EmotePayloads.syncClipsToAll(ctx.getSource().getServer());
+                                ctx.getSource().sendSuccess(() -> Component.literal("Reloaded " + count + " custom emote(s)."), false);
+                                return 1;
+                            }))
                     .then(Commands.argument("name", StringArgumentType.word())
                             .suggests(SUGGESTIONS)
                             .executes(ctx -> {

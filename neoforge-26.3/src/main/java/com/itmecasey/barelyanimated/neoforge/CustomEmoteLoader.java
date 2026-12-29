@@ -9,10 +9,17 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Stream;
 
-/** Loads custom JSON keyframe emotes from {@code config/barelyanimated/emotes/}. */
+/** Loads custom JSON keyframe emotes from {@code config/barelyanimated/emotes/} and caches bounded raw JSON for sync. */
 public final class CustomEmoteLoader {
+    public static final int MAX_SYNC_CLIPS = 64;
+    public static final int MAX_CLIP_JSON_CHARS = 32767;
+
+    private static volatile List<String> RAW_CLIPS = List.of();
+
     private CustomEmoteLoader() {
     }
 
@@ -20,12 +27,18 @@ public final class CustomEmoteLoader {
         return BarelyCoreMods.gameDir().resolve("config").resolve(ModInfo.ID).resolve("emotes");
     }
 
+    public static List<String> rawClips() {
+        return RAW_CLIPS;
+    }
+
     public static int reload() {
         CustomEmoteRegistry.clear();
+        List<String> synced = new ArrayList<>();
         Path dir = emotesDir();
         try {
             Files.createDirectories(dir);
         } catch (IOException e) {
+            RAW_CLIPS = List.of();
             return 0;
         }
         int loaded = 0;
@@ -38,6 +51,9 @@ public final class CustomEmoteLoader {
                     String json = Files.readString(file, StandardCharsets.UTF_8);
                     KeyframeClip clip = KeyframeJson.parse(json);
                     CustomEmoteRegistry.register(clip);
+                    if (synced.size() < MAX_SYNC_CLIPS && json.length() <= MAX_CLIP_JSON_CHARS) {
+                        synced.add(json);
+                    }
                     loaded++;
                 } catch (Exception e) {
                     System.err.println("[BarelyAnimated] Failed to load emote " + file.getFileName() + ": " + e.getMessage());
@@ -45,6 +61,7 @@ public final class CustomEmoteLoader {
             }
         } catch (IOException ignored) {
         }
+        RAW_CLIPS = List.copyOf(synced);
         return loaded;
     }
 }

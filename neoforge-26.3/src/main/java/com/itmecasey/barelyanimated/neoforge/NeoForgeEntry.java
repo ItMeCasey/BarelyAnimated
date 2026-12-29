@@ -13,14 +13,17 @@ public final class NeoForgeEntry {
         CustomEmoteLoader.reload();
         EmotePayloads.register();
         EmoteCommand.register();
-        BarelyCoreEvents.playerJoin(player -> EmoteState.allServerEmotes().forEach((id, active) -> {
-            if (active.looping() || active.elapsedSeconds() < active.durationSeconds()) {
-                com.itmecasey.barelycore.api.network.BarelyCorePayloads.sendToPlayer(
-                        player,
-                        new EmotePayloads.SyncEmote(id, active.id())
-                );
-            }
-        }));
+        BarelyCoreEvents.playerJoin(player -> {
+            EmotePayloads.syncClipsToPlayer(player);
+            EmoteState.allServerEmotes().forEach((id, active) -> {
+                if (active.looping() || active.elapsedSeconds() < active.durationSeconds()) {
+                    com.itmecasey.barelycore.api.network.BarelyCorePayloads.sendToPlayer(
+                            player,
+                            new EmotePayloads.SyncEmote(id, active.id())
+                    );
+                }
+            });
+        });
         BarelyCoreEvents.playerLeave(player -> EmoteState.clearServer(player.getUUID()));
         BarelyCoreEvents.serverStopping(ignored -> EmoteState.clearAllServer());
 

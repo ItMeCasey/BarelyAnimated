@@ -5,7 +5,9 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [],
   "client": [
+    "AbstractEquineModelMixin",
     "AvatarRendererMixin",
+    "ChickenModelMixin",
     "CreeperModelMixin",
     "HumanoidModelMixin",
     "IllagerModelMixin",
@@ -15,7 +17,8 @@
     "PlayerModelMixin",
     "QuadrupedModelMixin",
     "SpiderModelMixin",
-    "VillagerModelMixin"
+    "VillagerModelMixin",
+    "WolfModelMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

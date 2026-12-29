@@ -90,8 +90,8 @@ public final class ShowcaseWorld {
         cmd(server, src, "time set noon");
         cmd(server, src, "weather clear");
         cmd(server, src, "difficulty normal");
-        cmd(server, src, "fill -18 -60 -32 24 -60 6 minecraft:smooth_stone");
-        cmd(server, src, "fill -18 -59 -32 24 -46 6 minecraft:air");
+        cmd(server, src, "fill -18 -60 -40 24 -60 6 minecraft:smooth_stone");
+        cmd(server, src, "fill -18 -59 -40 24 -46 6 minecraft:air");
 
         // Ladder tower on the left
         cmd(server, src, "fill -8 -59 -10 -7 -48 -9 minecraft:stone_bricks");
@@ -106,7 +106,7 @@ public final class ShowcaseWorld {
         cmd(server, src, "fill 5 -63 -12 12 -60 -5 minecraft:quartz_block");
         cmd(server, src, "fill 6 -62 -11 11 -60 -6 minecraft:water");
 
-        // Row 1: Humanoid mobs with elbows & knees (shaded roofs on undead/piglins)
+        // 3 rows of mob pens
         int[] xs = {-15, -10, -5, 0, 5, 10, 15, 20};
         for (int x : xs) {
             int x2 = x + 4;
@@ -114,9 +114,12 @@ public final class ShowcaseWorld {
             cmd(server, src, "fill " + (x + 1) + " -59 -21 " + (x2 - 1) + " -59 -18 minecraft:air");
             cmd(server, src, "fill " + x + " -59 -30 " + x2 + " -59 -25 minecraft:oak_fence");
             cmd(server, src, "fill " + (x + 1) + " -59 -29 " + (x2 - 1) + " -59 -26 minecraft:air");
+            cmd(server, src, "fill " + x + " -59 -38 " + x2 + " -59 -33 minecraft:oak_fence");
+            cmd(server, src, "fill " + (x + 1) + " -59 -37 " + (x2 - 1) + " -59 -34 minecraft:air");
         }
         cmd(server, src, "fill -15 -56 -22 24 -56 -17 minecraft:stone_brick_slab");
 
+        // Row 1: Humanoids (elbows, knees, head-first stare)
         cmd(server, src, "summon minecraft:zombie -13 -59 -19.5 {PersistenceRequired:1b}");
         cmd(server, src, "summon minecraft:husk -8 -59 -19.5 {PersistenceRequired:1b}");
         cmd(server, src, "summon minecraft:drowned -3 -59 -19.5 {PersistenceRequired:1b}");
@@ -126,7 +129,7 @@ public final class ShowcaseWorld {
         cmd(server, src, "summon minecraft:piglin 17 -59 -19.5 {PersistenceRequired:1b,IsImmuneToZombification:1b}");
         cmd(server, src, "summon minecraft:zombified_piglin 22 -59 -19.5 {PersistenceRequired:1b}");
 
-        // Row 2: Quadruped mobs with breathing, head sway, bounce & knee joints
+        // Row 2: Quadrupeds (breathing, grazing dips, head-first stare, knees)
         cmd(server, src, "summon minecraft:cow -13 -59 -27.5 {PersistenceRequired:1b}");
         cmd(server, src, "summon minecraft:mooshroom -8 -59 -27.5 {PersistenceRequired:1b}");
         cmd(server, src, "summon minecraft:pig -3 -59 -27.5 {PersistenceRequired:1b}");
@@ -135,6 +138,16 @@ public final class ShowcaseWorld {
         cmd(server, src, "summon minecraft:polar_bear 12 -59 -27.5 {PersistenceRequired:1b}");
         cmd(server, src, "summon minecraft:panda 17 -59 -27.5 {PersistenceRequired:1b}");
         cmd(server, src, "summon minecraft:turtle 22 -59 -27.5 {PersistenceRequired:1b}");
+
+        // Row 3: Standalone models (wolf, chicken, horse, villager, pillager, iron golem, creeper, spider)
+        cmd(server, src, "summon minecraft:wolf -13 -59 -35.5 {PersistenceRequired:1b}");
+        cmd(server, src, "summon minecraft:chicken -8 -59 -35.5 {PersistenceRequired:1b}");
+        cmd(server, src, "summon minecraft:horse -3 -59 -35.5 {PersistenceRequired:1b,Tame:1b}");
+        cmd(server, src, "summon minecraft:villager 2 -59 -35.5 {PersistenceRequired:1b}");
+        cmd(server, src, "summon minecraft:pillager 7 -59 -35.5 {PersistenceRequired:1b}");
+        cmd(server, src, "summon minecraft:iron_golem 12 -59 -35.5 {PersistenceRequired:1b}");
+        cmd(server, src, "summon minecraft:creeper 17 -59 -35.5 {PersistenceRequired:1b}");
+        cmd(server, src, "summon minecraft:spider 22 -59 -35.5 {PersistenceRequired:1b}");
 
         cmd(server, src, "setworldspawn 0 -59 0 180");
     }
