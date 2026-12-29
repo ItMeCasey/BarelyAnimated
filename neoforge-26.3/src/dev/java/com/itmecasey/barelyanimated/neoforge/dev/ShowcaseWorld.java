@@ -40,16 +40,16 @@ public final class ShowcaseWorld {
     private static int tickCounter;
     private static int stepIndex;
 
-    private record Shot(String name, BaConfig.LimbStyle style, Emote emote, int waitTicks, float yaw, float pitch) {
+    private record Shot(String name, BaConfig.LimbStyle style, Emote emote, int waitTicks, float camYaw, float bodyYaw, float pitch) {
     }
 
     private static final Shot[] SHOTS = {
-            new Shot("cut_sit.png", BaConfig.LimbStyle.SEGMENTED, Emote.SIT, 18, 130.0F, 12.0F),
-            new Shot("bend_sit.png", BaConfig.LimbStyle.SMOOTH_BEND, Emote.SIT, 18, 130.0F, 12.0F),
-            new Shot("cut_cheer.png", BaConfig.LimbStyle.SEGMENTED, Emote.CHEER, 16, 150.0F, 8.0F),
-            new Shot("bend_cheer.png", BaConfig.LimbStyle.SMOOTH_BEND, Emote.CHEER, 16, 150.0F, 8.0F),
-            new Shot("cut_wave.png", BaConfig.LimbStyle.SEGMENTED, Emote.WAVE, 16, 155.0F, 8.0F),
-            new Shot("bend_wave.png", BaConfig.LimbStyle.SMOOTH_BEND, Emote.WAVE, 16, 155.0F, 8.0F),
+            new Shot("cut_sit.png", BaConfig.LimbStyle.SEGMENTED, Emote.SIT, 70, 180.0F, 115.0F, 14.0F),
+            new Shot("bend_sit.png", BaConfig.LimbStyle.SMOOTH_BEND, Emote.SIT, 16, 180.0F, 115.0F, 14.0F),
+            new Shot("cut_cheer.png", BaConfig.LimbStyle.SEGMENTED, Emote.CHEER, 16, 180.0F, 130.0F, 8.0F),
+            new Shot("bend_cheer.png", BaConfig.LimbStyle.SMOOTH_BEND, Emote.CHEER, 16, 180.0F, 130.0F, 8.0F),
+            new Shot("cut_wave.png", BaConfig.LimbStyle.SEGMENTED, Emote.WAVE, 16, 180.0F, 125.0F, 8.0F),
+            new Shot("bend_wave.png", BaConfig.LimbStyle.SMOOTH_BEND, Emote.WAVE, 16, 180.0F, 125.0F, 8.0F),
     };
 
     private ShowcaseWorld() {
@@ -103,12 +103,17 @@ public final class ShowcaseWorld {
                 mc.gui.hud.toggle();
             }
             mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-            mc.player.setYRot(shot.yaw());
-            mc.player.setYBodyRot(shot.yaw());
-            mc.player.setXRot(shot.pitch());
             SegmentedLimbs.setDevOverride(shot.style());
             EmoteState.setClientEmote(mc.player.getUUID(), shot.emote());
         }
+        mc.player.setYRot(shot.camYaw());
+        mc.player.yRotO = shot.camYaw();
+        mc.player.setYBodyRot(shot.bodyYaw());
+        mc.player.yBodyRotO = shot.bodyYaw();
+        mc.player.setYHeadRot(shot.bodyYaw());
+        mc.player.yHeadRotO = shot.bodyYaw();
+        mc.player.setXRot(shot.pitch());
+        mc.player.xRotO = shot.pitch();
         tickCounter++;
         if (tickCounter == shot.waitTicks()) {
             Screenshot.grab(mc.gameDirectory, shot.name(), mc.gameRenderer.mainRenderTarget(), 1, msg -> {});
