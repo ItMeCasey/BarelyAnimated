@@ -5,13 +5,21 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [],
   "client": [
+    "ChickenModelMixin",
+    "CreeperModelMixin",
+    "HorseModelMixin",
+    "HumanoidModelMixin",
+    "IllagerModelMixin",
+    "IronGolemModelMixin",
     "ItemInHandRendererMixin",
     "LivingEntityRendererMixin",
     "ModelPartAccessor",
     "PlayerModelMixin",
     "PlayerRendererMixin",
-    "HumanoidModelMixin",
-    "QuadrupedModelMixin"
+    "QuadrupedModelMixin",
+    "SpiderModelMixin",
+    "VillagerModelMixin",
+    "WolfModelMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }
