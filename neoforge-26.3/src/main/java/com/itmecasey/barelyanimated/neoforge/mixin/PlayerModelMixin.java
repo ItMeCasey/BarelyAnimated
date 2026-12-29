@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Applies procedural breathing, movement polish, emotes, hit flinch, death falls, and elbow/knee joints. */
 @Mixin(PlayerModel.class)
-abstract class PlayerModelMixin {
+abstract class PlayerModelMixin implements BaFirstPersonHandModel {
     @Unique
     private boolean ba$jointsBuilt;
     @Unique
@@ -473,6 +473,34 @@ abstract class PlayerModelMixin {
             ba$smoothLL.reset();
         }
         ba$activeStyle = style;
+    }
+
+    @Override
+    public void ba$resetHandForFirstPerson(ModelPart arm, boolean hasSleeve) {
+        if (!ba$jointsBuilt || ba$activeStyle == BaConfig.LimbStyle.CLASSIC) {
+            return;
+        }
+        PlayerModel model = (PlayerModel) (Object) this;
+        boolean isSeg = ba$activeStyle == BaConfig.LimbStyle.SEGMENTED;
+        if (arm == model.rightArm) {
+            if (isSeg) {
+                ba$rightForearm.visible = true;
+                ba$rightForearm.setRotation(0.0F, 0.0F, 0.0F);
+                ba$rightSleeveLower.visible = hasSleeve;
+            } else {
+                ba$smoothRA.setVisible(true, hasSleeve);
+                ba$smoothRA.reset();
+            }
+        } else if (arm == model.leftArm) {
+            if (isSeg) {
+                ba$leftForearm.visible = true;
+                ba$leftForearm.setRotation(0.0F, 0.0F, 0.0F);
+                ba$leftSleeveLower.visible = hasSleeve;
+            } else {
+                ba$smoothLA.setVisible(true, hasSleeve);
+                ba$smoothLA.reset();
+            }
+        }
     }
 
     @Unique

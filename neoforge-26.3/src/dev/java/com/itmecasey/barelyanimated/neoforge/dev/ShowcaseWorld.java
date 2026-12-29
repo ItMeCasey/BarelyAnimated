@@ -99,7 +99,9 @@ public final class ShowcaseWorld {
         }
         Shot shot = SHOTS[stepIndex];
         if (tickCounter == 0) {
-            mc.options.hideGui = true;
+            if (!mc.gui.hud.isHidden()) {
+                mc.gui.hud.toggle();
+            }
             mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
             mc.player.setYRot(shot.yaw());
             mc.player.setYBodyRot(shot.yaw());
@@ -109,7 +111,7 @@ public final class ShowcaseWorld {
         }
         tickCounter++;
         if (tickCounter == shot.waitTicks()) {
-            Screenshot.grab(mc.gameDirectory, shot.name(), mc.getMainRenderTarget(), msg -> {});
+            Screenshot.grab(mc.gameDirectory, shot.name(), mc.gameRenderer.mainRenderTarget(), 1, msg -> {});
             System.out.println("[BarelyAnimated] CAPTURED " + shot.name());
             stepIndex++;
             tickCounter = 0;

@@ -7,16 +7,38 @@ import com.itmecasey.barelyanimated.neoforge.BaConfig;
 import com.itmecasey.barelyanimated.neoforge.client.BaRenderData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Applies whole-body rotations for death falls and the Lay Down emote. */
+/** Applies whole-body rotations for death falls and the Lay Down emote, and resets first-person hand joints. */
 @Mixin(AvatarRenderer.class)
 abstract class AvatarRendererMixin {
+    @Inject(
+            method = "renderHand(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;Lnet/minecraft/client/model/geom/ModelPart;Z)V",
+            at = @At("HEAD")
+    )
+    private void ba$resetFirstPersonHand(
+            PoseStack poseStack,
+            SubmitNodeCollector collector,
+            int packedLight,
+            Identifier skinTexture,
+            ModelPart arm,
+            boolean hasSleeve,
+            CallbackInfo info
+    ) {
+        PlayerModel model = ((AvatarRenderer<?>) (Object) this).getModel();
+        if (model instanceof BaFirstPersonHandModel fp) {
+            fp.ba$resetHandForFirstPerson(arm, hasSleeve);
+        }
+    }
     @Inject(
             method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V",
             at = @At("TAIL")
