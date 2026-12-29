@@ -9,6 +9,7 @@ import com.itmecasey.barelyanimated.JointSolver;
 import com.itmecasey.barelyanimated.KeyframeClip;
 import com.itmecasey.barelyanimated.MovementPoses;
 import com.itmecasey.barelyanimated.neoforge.BaConfig;
+import com.itmecasey.barelyanimated.neoforge.client.BaFirstPersonHandModel;
 import com.itmecasey.barelyanimated.neoforge.client.BaRenderData;
 import com.itmecasey.barelyanimated.neoforge.client.SegmentedLimbs;
 import java.util.HashMap;

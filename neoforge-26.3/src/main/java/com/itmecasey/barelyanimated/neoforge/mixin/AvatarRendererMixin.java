@@ -4,6 +4,7 @@ import com.itmecasey.barelyanimated.AnimMath;
 import com.itmecasey.barelyanimated.DeathAnim;
 import com.itmecasey.barelyanimated.Emote;
 import com.itmecasey.barelyanimated.neoforge.BaConfig;
+import com.itmecasey.barelyanimated.neoforge.client.BaFirstPersonHandModel;
 import com.itmecasey.barelyanimated.neoforge.client.BaRenderData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
