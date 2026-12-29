@@ -37,7 +37,7 @@ public final class EmoteCommand {
                         return 1;
                     }))
                     .then(Commands.literal("reload")
-                            .requires(src -> src.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+                            .requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))
                             .executes(ctx -> {
                                 int count = CustomEmoteLoader.reload();
                                 EmotePayloads.syncClipsToAll(ctx.getSource().getServer());
