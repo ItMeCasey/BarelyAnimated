@@ -21,7 +21,7 @@ public final class BaClient {
     public static final KeyMapping EMOTE_WHEEL = new KeyMapping(
             "key.barelyanimated.emote_wheel",
             InputConstants.KEY_B,
-            "key.categories.barelyanimated"
+            "key.category.barelyanimated.main"
     );
 
     private static final class LandState {

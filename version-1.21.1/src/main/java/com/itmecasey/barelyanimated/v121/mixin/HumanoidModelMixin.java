@@ -28,6 +28,8 @@ abstract class HumanoidModelMixin<T extends LivingEntity> {
     @Unique
     private List<ModelPart.Cube> ba$oRA, ba$oLA, ba$oRL, ba$oLL;
     @Unique
+    private List<ModelPart.Cube> ba$uRA, ba$uLA, ba$uRL, ba$uLL;
+    @Unique
     private ModelPart ba$rf, ba$lf, ba$rs, ba$ls;
 
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
@@ -79,10 +81,14 @@ abstract class HumanoidModelMixin<T extends LivingEntity> {
             ba$attach(model.leftArm, "ba_m_lf", ba$lf);
             ba$attach(model.rightLeg, "ba_m_rs", ba$rs);
             ba$attach(model.leftLeg, "ba_m_ls", ba$ls);
-            ((ModelPartAccessor) (Object) model.rightArm).ba$setCubes(sRA.upper());
-            ((ModelPartAccessor) (Object) model.leftArm).ba$setCubes(sLA.upper());
-            ((ModelPartAccessor) (Object) model.rightLeg).ba$setCubes(sRL.upper());
-            ((ModelPartAccessor) (Object) model.leftLeg).ba$setCubes(sLL.upper());
+            ba$uRA = sRA.upper();
+            ba$uLA = sLA.upper();
+            ba$uRL = sRL.upper();
+            ba$uLL = sLL.upper();
+            ((ModelPartAccessor) (Object) model.rightArm).ba$setCubes(ba$uRA);
+            ((ModelPartAccessor) (Object) model.leftArm).ba$setCubes(ba$uLA);
+            ((ModelPartAccessor) (Object) model.rightLeg).ba$setCubes(ba$uRL);
+            ((ModelPartAccessor) (Object) model.leftLeg).ba$setCubes(ba$uLL);
             ba$init = true;
             ba$segActive = true;
         } else if (!ba$segActive) {
@@ -100,12 +106,10 @@ abstract class HumanoidModelMixin<T extends LivingEntity> {
         if (!ba$init) return;
         ba$segActive = on;
         ba$rf.visible = on; ba$lf.visible = on; ba$rs.visible = on; ba$ls.visible = on;
-        if (!on) {
-            ((ModelPartAccessor) (Object) model.rightArm).ba$setCubes(ba$oRA);
-            ((ModelPartAccessor) (Object) model.leftArm).ba$setCubes(ba$oLA);
-            ((ModelPartAccessor) (Object) model.rightLeg).ba$setCubes(ba$oRL);
-            ((ModelPartAccessor) (Object) model.leftLeg).ba$setCubes(ba$oLL);
-        }
+        ((ModelPartAccessor) (Object) model.rightArm).ba$setCubes(on ? ba$uRA : ba$oRA);
+        ((ModelPartAccessor) (Object) model.leftArm).ba$setCubes(on ? ba$uLA : ba$oLA);
+        ((ModelPartAccessor) (Object) model.rightLeg).ba$setCubes(on ? ba$uRL : ba$oRL);
+        ((ModelPartAccessor) (Object) model.leftLeg).ba$setCubes(on ? ba$uLL : ba$oLL);
     }
 
     @Unique

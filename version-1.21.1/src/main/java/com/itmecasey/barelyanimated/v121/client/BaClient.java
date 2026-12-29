@@ -12,7 +12,6 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -22,7 +21,7 @@ public final class BaClient {
     public static final KeyMapping EMOTE_WHEEL = new KeyMapping(
             "key.barelyanimated.emote_wheel",
             InputConstants.KEY_B,
-            "key.categories.barelyanimated"
+            "key.category.barelyanimated.main"
     );
 
     private static final class LandState {

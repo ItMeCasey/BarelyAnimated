@@ -8,6 +8,7 @@ sourceSets {
         java.srcDir '../common/src/main/java'
         java.srcDir '../version-1.20.1/src/main/java'
         resources.srcDir '../version-1.20.1/src/main/resources'
+        resources.srcDir '../common/src/main/resources'
     }
     test { java.srcDir '../common/src/test/java' }
 }

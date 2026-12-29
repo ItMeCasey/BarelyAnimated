@@ -16,8 +16,8 @@ import org.joml.Vector3f;
 
 /**
  * Runtime cube-splitting for articulated player elbows and knees on MC 1.21.1.
- * Uses cached reflection for package-private {@code ModelPart.Polygon} / {@code ModelPart.Vertex}
- * so the same code works on NeoForge, Forge, and Fabric without loader-specific access transformers.
+ * Resolves {@code ModelPart.Cube.polygons}, {@code Polygon}, and {@code Vertex} by field type
+ * so the exact same code works under Mojang official, Forge SRG, and Fabric Intermediary mappings.
  */
 public final class SegmentedLimbs {
     public static final String RIGHT_FOREARM = "ba_right_forearm";
@@ -48,14 +48,49 @@ public final class SegmentedLimbs {
 
     static {
         try {
-            POLY_CLS = Class.forName("net.minecraft.client.model.geom.ModelPart$Polygon");
-            VERT_CLS = Class.forName("net.minecraft.client.model.geom.ModelPart$Vertex");
-            CUBE_POLYGONS = findField(ModelPart.Cube.class, "polygons", "f_104334_");
-            POLY_VERTICES = findField(POLY_CLS, "vertices", "f_104358_");
-            POLY_NORMAL = findField(POLY_CLS, "normal", "f_104359_");
-            VERT_POS = findField(VERT_CLS, "pos", "f_104371_");
-            VERT_U = findField(VERT_CLS, "u", "f_104372_");
-            VERT_V = findField(VERT_CLS, "v", "f_104373_");
+            Field cp = null;
+            for (Field f : ModelPart.Cube.class.getDeclaredFields()) {
+                if (f.getType().isArray()) {
+                    f.setAccessible(true);
+                    cp = f;
+                    break;
+                }
+            }
+            if (cp == null) throw new IllegalStateException("No polygon array field on ModelPart.Cube");
+            CUBE_POLYGONS = cp;
+            POLY_CLS = cp.getType().getComponentType();
+
+            Field pv = null, pn = null;
+            for (Field f : POLY_CLS.getDeclaredFields()) {
+                if (f.getType().isArray() && pv == null) {
+                    f.setAccessible(true);
+                    pv = f;
+                } else if (f.getType() == Vector3f.class && pn == null) {
+                    f.setAccessible(true);
+                    pn = f;
+                }
+            }
+            if (pv == null || pn == null) throw new IllegalStateException("Missing vertices/normal fields on Polygon");
+            POLY_VERTICES = pv;
+            POLY_NORMAL = pn;
+            VERT_CLS = pv.getType().getComponentType();
+
+            Field vp = null, vu = null, vv = null;
+            for (Field f : VERT_CLS.getDeclaredFields()) {
+                if (f.getType() == Vector3f.class && vp == null) {
+                    f.setAccessible(true);
+                    vp = f;
+                } else if (f.getType() == float.class) {
+                    f.setAccessible(true);
+                    if (vu == null) vu = f;
+                    else if (vv == null) vv = f;
+                }
+            }
+            if (vp == null || vu == null || vv == null) throw new IllegalStateException("Missing pos/u/v fields on Vertex");
+            VERT_POS = vp;
+            VERT_U = vu;
+            VERT_V = vv;
+
             VERT_CTOR = VERT_CLS.getDeclaredConstructor(float.class, float.class, float.class, float.class, float.class);
             VERT_CTOR.setAccessible(true);
             Class<?> vertArr = Array.newInstance(VERT_CLS, 0).getClass();
@@ -63,18 +98,6 @@ public final class SegmentedLimbs {
             POLY_CTOR.setAccessible(true);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Failed to initialize Barely Animated ModelPart reflection", e);
-        }
-    }
-
-    private static Field findField(Class<?> cls, String official, String srg) throws NoSuchFieldException {
-        try {
-            Field f = cls.getDeclaredField(official);
-            f.setAccessible(true);
-            return f;
-        } catch (NoSuchFieldException ignored) {
-            Field f = cls.getDeclaredField(srg);
-            f.setAccessible(true);
-            return f;
         }
     }
 

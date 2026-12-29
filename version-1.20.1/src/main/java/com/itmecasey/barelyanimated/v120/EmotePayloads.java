@@ -95,12 +95,14 @@ public final class EmotePayloads {
             return;
         }
         String raw = payload.emoteId();
-        if (raw == null || raw.isEmpty() || "stop".equalsIgnoreCase(raw)) {
+        if (raw == null || raw.isBlank() || "stop".equalsIgnoreCase(raw)) {
             EmoteState.setServerEmoteById(sender, null);
             broadcast(sender, "");
             return;
         }
-        EmoteState.setServerEmoteById(sender, raw);
+        if (!EmoteState.setServerEmoteById(sender, raw)) {
+            return;
+        }
         EmoteState.Active active = EmoteState.serverEmote(sender.getUUID());
         if (active != null) {
             broadcast(sender, active.id());
