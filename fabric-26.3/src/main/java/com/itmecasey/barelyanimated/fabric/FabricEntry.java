@@ -21,5 +21,10 @@ public final class FabricEntry implements ModInitializer {
         });
         BarelyCoreEvents.playerLeave(player -> EmoteState.clearServer(player.getUUID()));
         BarelyCoreEvents.serverStopping(ignored -> EmoteState.clearAllServer());
+
+        if (System.getenv("MOD_SELFTEST") != null) {
+            try { Class.forName("com.itmecasey.barelyanimated.fabric.dev.SelfTest").getMethod("install").invoke(null); }
+            catch (ReflectiveOperationException e) { throw new IllegalStateException("MOD_SELFTEST set but SelfTest missing (-PdevTools)", e); }
+        }
     }
 }

@@ -9,6 +9,7 @@ sourceSets {
         java.srcDir '../version-1.20.1/src/main/java'
         resources.srcDir '../version-1.20.1/src/main/resources'
         resources.srcDir '../common/src/main/resources'
+        if (project.hasProperty('devTools')) { java.srcDir '../version-1.20.1/src/dev/java' }
     }
     test { java.srcDir '../common/src/test/java' }
 }

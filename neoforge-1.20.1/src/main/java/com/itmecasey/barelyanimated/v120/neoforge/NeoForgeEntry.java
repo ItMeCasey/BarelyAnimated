@@ -33,5 +33,10 @@ public final class NeoForgeEntry {
             try { Class.forName("com.itmecasey.barelyanimated.v120.client.BaClient").getMethod("install").invoke(null); }
             catch (ReflectiveOperationException e) { throw new IllegalStateException("Failed to init client", e); }
         }
+
+        if (System.getenv("MOD_SELFTEST") != null) {
+            try { Class.forName("com.itmecasey.barelyanimated.v120.dev.SelfTest").getMethod("install").invoke(null); }
+            catch (ReflectiveOperationException e) { throw new IllegalStateException("MOD_SELFTEST set but SelfTest missing (-PdevTools)", e); }
+        }
     }
 }
