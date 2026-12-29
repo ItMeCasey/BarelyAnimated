@@ -6,7 +6,7 @@ Files are in `branding/icon/` and `branding/banners/`.
 
 | Field | CurseForge |
 |---|---|
-| Project ID | *(pending CurseForge creation)* |
+| Project ID | `1915717` |
 | Name | Barely Animated |
 | Slug / URL | `barely-animated` |
 | Mod id | `barelyanimated` |
