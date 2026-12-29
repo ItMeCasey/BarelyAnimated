@@ -31,7 +31,7 @@ abstract class AvatarRendererMixin {
         com.itmecasey.barelyanimated.fabric.client.BaClient.extractPlayerState(avatar, state, partialTicks);
     }
     @Inject(
-            method = "renderHand(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;Lnet/minecraft/client/model/geom/ModelPart;Z)V",
+            method = "submitHand(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;Lnet/minecraft/client/model/geom/ModelPart;Z)V",
             at = @At("HEAD")
     )
     private void ba$resetFirstPersonHand(
