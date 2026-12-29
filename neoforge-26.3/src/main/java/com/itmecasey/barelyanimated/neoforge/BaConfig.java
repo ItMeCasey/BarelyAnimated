@@ -6,7 +6,14 @@ import java.util.function.Supplier;
 
 /** Client-side animation settings managed via Barely Core's native config system. */
 public final class BaConfig {
+    public enum LimbStyle {
+        CLASSIC,
+        SEGMENTED,
+        SMOOTH_BEND
+    }
+
     public static Supplier<Boolean> playerJoints = () -> true;
+    public static Supplier<LimbStyle> limbStyle = () -> LimbStyle.SEGMENTED;
     public static Supplier<Boolean> playerMovement = () -> true;
     public static Supplier<Boolean> firstPersonPolish = () -> true;
     public static Supplier<Boolean> mobAnimations = () -> true;
@@ -33,6 +40,9 @@ public final class BaConfig {
         playerJoints = b.comment("Split player arms and legs into articulated elbow and knee joints.")
                 .translation("config.barelyanimated.playerJoints")
                 .define("playerJoints", true);
+        limbStyle = b.comment("Limb articulation style: CLASSIC (rigid vanilla), SEGMENTED (cut elbow/knee hinges), or SMOOTH_BEND (experimental bend placeholder; currently uses SEGMENTED).")
+                .translation("config.barelyanimated.limbStyle")
+                .define("limbStyle", LimbStyle.SEGMENTED);
         playerMovement = b.comment("Enable smoother breathing, stride lean, climbing, torch carry, and consume poses.")
                 .translation("config.barelyanimated.playerMovement")
                 .define("playerMovement", true);

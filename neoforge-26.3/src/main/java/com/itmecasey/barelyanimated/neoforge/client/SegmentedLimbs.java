@@ -43,7 +43,11 @@ public final class SegmentedLimbs {
     }
 
     public static boolean enabled() {
-        return !OA_LOADED && BaConfig.playerJoints.get();
+        return !OA_LOADED && BaConfig.playerJoints.get() && BaConfig.limbStyle.get() != BaConfig.LimbStyle.CLASSIC;
+    }
+
+    public static boolean smoothBendRequested() {
+        return BaConfig.limbStyle.get() == BaConfig.LimbStyle.SMOOTH_BEND;
     }
 
     public record Split(List<ModelPart.Cube> upper, List<ModelPart.Cube> lower) {
