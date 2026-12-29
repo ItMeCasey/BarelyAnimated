@@ -49,11 +49,13 @@ public final class CustomEmoteLoader {
                 }
                 try {
                     String json = Files.readString(file, StandardCharsets.UTF_8);
+                    if (synced.size() >= MAX_SYNC_CLIPS || json.length() > MAX_CLIP_JSON_CHARS) {
+                        System.err.println("[BarelyAnimated] Skipping emote " + file.getFileName() + " (exceeds sync limit)");
+                        continue;
+                    }
                     KeyframeClip clip = KeyframeJson.parse(json);
                     CustomEmoteRegistry.register(clip);
-                    if (synced.size() < MAX_SYNC_CLIPS && json.length() <= MAX_CLIP_JSON_CHARS) {
-                        synced.add(json);
-                    }
+                    synced.add(json);
                     loaded++;
                 } catch (Exception e) {
                     System.err.println("[BarelyAnimated] Failed to load emote " + file.getFileName() + ": " + e.getMessage());

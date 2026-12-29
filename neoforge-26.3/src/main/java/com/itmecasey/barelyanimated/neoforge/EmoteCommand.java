@@ -15,7 +15,6 @@ import net.minecraft.server.level.ServerPlayer;
 public final class EmoteCommand {
     private static final SuggestionProvider<CommandSourceStack> SUGGESTIONS = (ctx, builder) -> {
         builder.suggest("stop");
-        builder.suggest("reload");
         for (Emote e : Emote.values()) {
             builder.suggest(e.id());
         }

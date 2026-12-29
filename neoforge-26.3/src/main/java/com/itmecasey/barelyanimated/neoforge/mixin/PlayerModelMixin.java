@@ -30,7 +30,7 @@ abstract class PlayerModelMixin {
     @Unique
     private boolean ba$jointsBuilt;
     @Unique
-    private boolean ba$jointsActive;
+    private BaConfig.LimbStyle ba$activeStyle = BaConfig.LimbStyle.CLASSIC;
     @Unique
     private List<ModelPart.Cube> ba$origRightArm, ba$origLeftArm, ba$origRightLeg, ba$origLeftLeg;
     @Unique
@@ -43,6 +43,10 @@ abstract class PlayerModelMixin {
     private ModelPart ba$rightForearm, ba$leftForearm, ba$rightShin, ba$leftShin;
     @Unique
     private ModelPart ba$rightSleeveLower, ba$leftSleeveLower, ba$rightPantsLower, ba$leftPantsLower;
+    @Unique
+    private com.itmecasey.barelyanimated.neoforge.client.SmoothLimbBender.Chain ba$smoothRA, ba$smoothLA, ba$smoothRL, ba$smoothLL;
+    @Unique
+    private List<ModelPart.Cube> ba$smoothOvRA, ba$smoothOvLA, ba$smoothOvRL, ba$smoothOvLL;
 
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)V", at = @At("TAIL"))
     private void ba$animate(AvatarRenderState state, CallbackInfo info) {
@@ -319,34 +323,21 @@ abstract class PlayerModelMixin {
             float extraRKnee,
             float extraLKnee
     ) {
-        boolean want = SegmentedLimbs.enabled();
-        if (!want && !ba$jointsBuilt) {
+        BaConfig.LimbStyle style = SegmentedLimbs.effectiveStyle();
+        if (style == BaConfig.LimbStyle.CLASSIC && !ba$jointsBuilt) {
             return;
         }
         if (!ba$jointsBuilt) {
             ba$initJoints(model);
         }
-        if (want != ba$jointsActive) {
-            ba$setSegmented(model, want);
+        if (style != ba$activeStyle) {
+            ba$applyStyle(model, style);
         }
-        if (!want) {
-            ba$rightForearm.visible = false;
-            ba$leftForearm.visible = false;
-            ba$rightShin.visible = false;
-            ba$leftShin.visible = false;
+        if (style == BaConfig.LimbStyle.CLASSIC) {
             return;
         }
 
         boolean showBody = !state.isSpectator;
-        ba$rightForearm.visible = showBody;
-        ba$leftForearm.visible = showBody;
-        ba$rightShin.visible = showBody;
-        ba$leftShin.visible = showBody;
-        ba$rightSleeveLower.visible = state.showRightSleeve;
-        ba$leftSleeveLower.visible = state.showLeftSleeve;
-        ba$rightPantsLower.visible = state.showRightPants;
-        ba$leftPantsLower.visible = state.showLeftPants;
-
         JointSolver.Angles a = (ps.hasEmote() ? JointSolver.Angles.ZERO : JointSolver.sampleLocomotion(
                 state.walkAnimationPos,
                 state.walkAnimationSpeed,
@@ -356,18 +347,34 @@ abstract class PlayerModelMixin {
                 ps.airborne()
         )).scale(intensity);
 
-        ba$rightForearm.setRotation(
-                Mth.clamp(a.rightElbowX() + extraRElbow, -2.0F, 0.35F),
-                a.rightElbowY(),
-                a.rightElbowZ()
-        );
-        ba$leftForearm.setRotation(
-                Mth.clamp(a.leftElbowX() + extraLElbow, -2.0F, 0.35F),
-                a.leftElbowY(),
-                a.leftElbowZ()
-        );
-        ba$rightShin.setRotation(Mth.clamp(a.rightKneeX() + extraRKnee, 0.0F, 2.0F), 0.0F, 0.0F);
-        ba$leftShin.setRotation(Mth.clamp(a.leftKneeX() + extraLKnee, 0.0F, 2.0F), 0.0F, 0.0F);
+        float rEX = Mth.clamp(a.rightElbowX() + extraRElbow, -2.0F, 0.35F);
+        float lEX = Mth.clamp(a.leftElbowX() + extraLElbow, -2.0F, 0.35F);
+        float rKX = Mth.clamp(a.rightKneeX() + extraRKnee, 0.0F, 2.0F);
+        float lKX = Mth.clamp(a.leftKneeX() + extraLKnee, 0.0F, 2.0F);
+
+        if (style == BaConfig.LimbStyle.SMOOTH_BEND) {
+            ba$smoothRA.setVisible(showBody, state.showRightSleeve);
+            ba$smoothLA.setVisible(showBody, state.showLeftSleeve);
+            ba$smoothRL.setVisible(showBody, state.showRightPants);
+            ba$smoothLL.setVisible(showBody, state.showLeftPants);
+            ba$smoothRA.setBend(rEX, a.rightElbowY(), a.rightElbowZ());
+            ba$smoothLA.setBend(lEX, a.leftElbowY(), a.leftElbowZ());
+            ba$smoothRL.setBend(rKX, 0.0F, 0.0F);
+            ba$smoothLL.setBend(lKX, 0.0F, 0.0F);
+        } else {
+            ba$rightForearm.visible = showBody;
+            ba$leftForearm.visible = showBody;
+            ba$rightShin.visible = showBody;
+            ba$leftShin.visible = showBody;
+            ba$rightSleeveLower.visible = state.showRightSleeve;
+            ba$leftSleeveLower.visible = state.showLeftSleeve;
+            ba$rightPantsLower.visible = state.showRightPants;
+            ba$leftPantsLower.visible = state.showLeftPants;
+            ba$rightForearm.setRotation(rEX, a.rightElbowY(), a.rightElbowZ());
+            ba$leftForearm.setRotation(lEX, a.leftElbowY(), a.leftElbowZ());
+            ba$rightShin.setRotation(rKX, 0.0F, 0.0F);
+            ba$leftShin.setRotation(lKX, 0.0F, 0.0F);
+        }
     }
 
     @Unique
@@ -401,33 +408,71 @@ abstract class PlayerModelMixin {
         ba$rightShin = SegmentedLimbs.createJoint(ba$splitRightLeg.lower(), Map.of(SegmentedLimbs.RIGHT_PANTS_LOWER, ba$rightPantsLower), SegmentedLimbs.KNEE_PIVOT_Y);
         ba$leftShin = SegmentedLimbs.createJoint(ba$splitLeftLeg.lower(), Map.of(SegmentedLimbs.LEFT_PANTS_LOWER, ba$leftPantsLower), SegmentedLimbs.KNEE_PIVOT_Y);
 
+        // Smooth multi-slice bend chains (4 slices across joint)
+        ba$smoothRA = com.itmecasey.barelyanimated.neoforge.client.SmoothLimbBender.build(ba$origRightArm, ba$origRightSleeve, SegmentedLimbs.ELBOW_PIVOT_Y, 2.0F, "ba_sm_ra");
+        ba$smoothLA = com.itmecasey.barelyanimated.neoforge.client.SmoothLimbBender.build(ba$origLeftArm, ba$origLeftSleeve, SegmentedLimbs.ELBOW_PIVOT_Y, 2.0F, "ba_sm_la");
+        ba$smoothRL = com.itmecasey.barelyanimated.neoforge.client.SmoothLimbBender.build(ba$origRightLeg, ba$origRightPants, SegmentedLimbs.KNEE_PIVOT_Y, 2.2F, "ba_sm_rl");
+        ba$smoothLL = com.itmecasey.barelyanimated.neoforge.client.SmoothLimbBender.build(ba$origLeftLeg, ba$origLeftPants, SegmentedLimbs.KNEE_PIVOT_Y, 2.2F, "ba_sm_ll");
+
+        ba$smoothOvRA = com.itmecasey.barelyanimated.neoforge.client.SmoothLimbBender.overlayUpper(ba$origRightSleeve, SegmentedLimbs.ELBOW_PIVOT_Y, 2.0F);
+        ba$smoothOvLA = com.itmecasey.barelyanimated.neoforge.client.SmoothLimbBender.overlayUpper(ba$origLeftSleeve, SegmentedLimbs.ELBOW_PIVOT_Y, 2.0F);
+        ba$smoothOvRL = com.itmecasey.barelyanimated.neoforge.client.SmoothLimbBender.overlayUpper(ba$origRightPants, SegmentedLimbs.KNEE_PIVOT_Y, 2.2F);
+        ba$smoothOvLL = com.itmecasey.barelyanimated.neoforge.client.SmoothLimbBender.overlayUpper(ba$origLeftPants, SegmentedLimbs.KNEE_PIVOT_Y, 2.2F);
+
         ba$attachChild(model.rightArm, SegmentedLimbs.RIGHT_FOREARM, ba$rightForearm);
         ba$attachChild(model.leftArm, SegmentedLimbs.LEFT_FOREARM, ba$leftForearm);
         ba$attachChild(model.rightLeg, SegmentedLimbs.RIGHT_SHIN, ba$rightShin);
         ba$attachChild(model.leftLeg, SegmentedLimbs.LEFT_SHIN, ba$leftShin);
 
+        ba$attachChild(model.rightArm, "ba_sm_ra_root", ba$smoothRA.joints().get(0));
+        ba$attachChild(model.leftArm, "ba_sm_la_root", ba$smoothLA.joints().get(0));
+        ba$attachChild(model.rightLeg, "ba_sm_rl_root", ba$smoothRL.joints().get(0));
+        ba$attachChild(model.leftLeg, "ba_sm_ll_root", ba$smoothLL.joints().get(0));
+
         ba$jointsBuilt = true;
     }
 
     @Unique
-    private void ba$setSegmented(PlayerModel model, boolean active) {
-        ((ModelPartAccessor) (Object) model.rightArm).ba$setCubes(active ? ba$splitRightArm.upper() : ba$origRightArm);
-        ((ModelPartAccessor) (Object) model.leftArm).ba$setCubes(active ? ba$splitLeftArm.upper() : ba$origLeftArm);
-        ((ModelPartAccessor) (Object) model.rightLeg).ba$setCubes(active ? ba$splitRightLeg.upper() : ba$origRightLeg);
-        ((ModelPartAccessor) (Object) model.leftLeg).ba$setCubes(active ? ba$splitLeftLeg.upper() : ba$origLeftLeg);
+    private void ba$applyStyle(PlayerModel model, BaConfig.LimbStyle style) {
+        boolean isSeg = style == BaConfig.LimbStyle.SEGMENTED;
+        boolean isSmooth = style == BaConfig.LimbStyle.SMOOTH_BEND;
 
-        ((ModelPartAccessor) (Object) model.rightSleeve).ba$setCubes(active ? ba$splitRightSleeve.upper() : ba$origRightSleeve);
-        ((ModelPartAccessor) (Object) model.leftSleeve).ba$setCubes(active ? ba$splitLeftSleeve.upper() : ba$origLeftSleeve);
-        ((ModelPartAccessor) (Object) model.rightPants).ba$setCubes(active ? ba$splitRightPants.upper() : ba$origRightPants);
-        ((ModelPartAccessor) (Object) model.leftPants).ba$setCubes(active ? ba$splitLeftPants.upper() : ba$origLeftPants);
+        ((ModelPartAccessor) (Object) model.rightArm).ba$setCubes(isSmooth ? ba$smoothRA.upper() : (isSeg ? ba$splitRightArm.upper() : ba$origRightArm));
+        ((ModelPartAccessor) (Object) model.leftArm).ba$setCubes(isSmooth ? ba$smoothLA.upper() : (isSeg ? ba$splitLeftArm.upper() : ba$origLeftArm));
+        ((ModelPartAccessor) (Object) model.rightLeg).ba$setCubes(isSmooth ? ba$smoothRL.upper() : (isSeg ? ba$splitRightLeg.upper() : ba$origRightLeg));
+        ((ModelPartAccessor) (Object) model.leftLeg).ba$setCubes(isSmooth ? ba$smoothLL.upper() : (isSeg ? ba$splitLeftLeg.upper() : ba$origLeftLeg));
 
-        if (!active) {
+        ((ModelPartAccessor) (Object) model.rightSleeve).ba$setCubes(isSmooth ? ba$smoothOvRA : (isSeg ? ba$splitRightSleeve.upper() : ba$origRightSleeve));
+        ((ModelPartAccessor) (Object) model.leftSleeve).ba$setCubes(isSmooth ? ba$smoothOvLA : (isSeg ? ba$splitLeftSleeve.upper() : ba$origLeftSleeve));
+        ((ModelPartAccessor) (Object) model.rightPants).ba$setCubes(isSmooth ? ba$smoothOvRL : (isSeg ? ba$splitRightPants.upper() : ba$origRightPants));
+        ((ModelPartAccessor) (Object) model.leftPants).ba$setCubes(isSmooth ? ba$smoothOvLL : (isSeg ? ba$splitLeftPants.upper() : ba$origLeftPants));
+
+        ba$rightForearm.visible = isSeg;
+        ba$leftForearm.visible = isSeg;
+        ba$rightShin.visible = isSeg;
+        ba$leftShin.visible = isSeg;
+        ba$rightSleeveLower.visible = isSeg;
+        ba$leftSleeveLower.visible = isSeg;
+        ba$rightPantsLower.visible = isSeg;
+        ba$leftPantsLower.visible = isSeg;
+        if (!isSeg) {
             ba$rightForearm.setRotation(0.0F, 0.0F, 0.0F);
             ba$leftForearm.setRotation(0.0F, 0.0F, 0.0F);
             ba$rightShin.setRotation(0.0F, 0.0F, 0.0F);
             ba$leftShin.setRotation(0.0F, 0.0F, 0.0F);
         }
-        ba$jointsActive = active;
+
+        ba$smoothRA.setVisible(isSmooth, isSmooth);
+        ba$smoothLA.setVisible(isSmooth, isSmooth);
+        ba$smoothRL.setVisible(isSmooth, isSmooth);
+        ba$smoothLL.setVisible(isSmooth, isSmooth);
+        if (!isSmooth) {
+            ba$smoothRA.reset();
+            ba$smoothLA.reset();
+            ba$smoothRL.reset();
+            ba$smoothLL.reset();
+        }
+        ba$activeStyle = style;
     }
 
     @Unique

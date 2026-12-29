@@ -34,6 +34,7 @@ public final class SegmentedLimbs {
     public static final float KNEE_PIVOT_Y = 6.0F;
 
     private static final boolean OA_LOADED = BarelyCoreMods.isLoaded("oa");
+    private static volatile BaConfig.LimbStyle devOverride;
 
     private SegmentedLimbs() {
     }
@@ -42,12 +43,24 @@ public final class SegmentedLimbs {
         return OA_LOADED;
     }
 
+    public static void setDevOverride(BaConfig.LimbStyle style) {
+        devOverride = style;
+    }
+
+    public static BaConfig.LimbStyle effectiveStyle() {
+        if (OA_LOADED || !BaConfig.playerJoints.get()) {
+            return BaConfig.LimbStyle.CLASSIC;
+        }
+        BaConfig.LimbStyle override = devOverride;
+        return override != null ? override : BaConfig.limbStyle.get();
+    }
+
     public static boolean enabled() {
-        return !OA_LOADED && BaConfig.playerJoints.get() && BaConfig.limbStyle.get() != BaConfig.LimbStyle.CLASSIC;
+        return effectiveStyle() != BaConfig.LimbStyle.CLASSIC;
     }
 
     public static boolean smoothBendRequested() {
-        return BaConfig.limbStyle.get() == BaConfig.LimbStyle.SMOOTH_BEND;
+        return effectiveStyle() == BaConfig.LimbStyle.SMOOTH_BEND;
     }
 
     public record Split(List<ModelPart.Cube> upper, List<ModelPart.Cube> lower) {

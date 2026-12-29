@@ -45,9 +45,7 @@ abstract class WolfModelMixin {
         );
         head.xRot += off.headPitch() * 0.85F * intensity;
         head.zRot += off.headRoll() * 0.85F * intensity;
-        body.xRot += off.bodyPitch() * 0.8F * intensity;
-        body.y += off.bodyBobY() * 0.7F * intensity;
-        head.y += off.bodyBobY() * 0.7F * intensity;
+        // Avoid shifting body.y/head.y independently since AdultWolfModel's upper_body is a separate root child
         tail.yRot += MobAnimMath.sampleTailWag(state.ageInTicks, state.walkAnimationSpeed, ms.seed()) * intensity;
     }
 }

@@ -40,7 +40,7 @@ public final class BaConfig {
         playerJoints = b.comment("Split player arms and legs into articulated elbow and knee joints.")
                 .translation("config.barelyanimated.playerJoints")
                 .define("playerJoints", true);
-        limbStyle = b.comment("Limb articulation style: CLASSIC (rigid vanilla), SEGMENTED (cut elbow/knee hinges), or SMOOTH_BEND (experimental bend placeholder; currently uses SEGMENTED).")
+        limbStyle = b.comment("Limb articulation style: CLASSIC (rigid vanilla), SEGMENTED (2-piece cut hinge), or SMOOTH_BEND (4-slice curved bend).")
                 .translation("config.barelyanimated.limbStyle")
                 .define("limbStyle", LimbStyle.SEGMENTED);
         playerMovement = b.comment("Enable smoother breathing, stride lean, climbing, torch carry, and consume poses.")
