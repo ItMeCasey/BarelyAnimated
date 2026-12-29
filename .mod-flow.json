@@ -1,5 +1,5 @@
 {
-  "stage": "tested",
+  "stage": "played",
   "id": "barelyanimated",
   "name": "Barely Animated",
   "repo": "ItMeCasey/BarelyAnimated",
@@ -8,5 +8,9 @@
   "module": "neoforge-26.3",
   "core": true,
   "tested_commit": "58e261df83a5a97d1ff76c6456f42cc6a4759bb8",
-  "smoked_commit": "58e261df83a5a97d1ff76c6456f42cc6a4759bb8"
+  "smoked_commit": "58e261df83a5a97d1ff76c6456f42cc6a4759bb8",
+  "played": {
+    "date": "2026-12-29",
+    "quote": "they look good"
+  }
 }
